@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config.{IOConfig, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriGeometryType, FeatureLayerField}
 import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
@@ -56,14 +56,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
    * @tparam R
    * @return
    */
-  private def withRequestHandlerDo[R](action: WriteRequestHandler => R): R = {
-
-    action(
-      WriteRequestHandler(
-        backendFactory.buildBackend()
-      )
-    )
-  }
+  private def withRequestHandlerDo[R](action: WriteRequestHandler => R): R = action(writeRequestsHandler())
 
   /** TODO
    * @return
@@ -73,6 +66,21 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
     withRequestHandlerDo {
       _.getFeatureLayerFieldsAndGeometry(
         layerUri, None, maybeRequestToken
+      )
+    }
+  }
+
+  /**
+   * TODO
+   * @param features
+   */
+  def appendFeatures(
+                    features: Seq[ArcgisFeature]
+                    ): Unit = {
+
+    withRequestHandlerDo {
+      _.appendFeatures(
+        layerUri, features, maybeRequestToken
       )
     }
   }

@@ -25,14 +25,18 @@ class ArcgisDataWriter(
     // Append current feature to the batch
     featuresBuffer = featuresBuffer :+ decoder.decode(record)
     if (featuresBuffer.size >= config.batchSize) {
-
+      writeFeatures()
     }
   }
 
   /** TODO
    * @return
    */
-  override def commit(): WriterCommitMessage = ???
+  override def commit(): WriterCommitMessage = {
+
+    writeFeatures()
+    null
+  }
 
   /**
    * TODO
@@ -43,4 +47,12 @@ class ArcgisDataWriter(
    * TODO
    */
   override def close(): Unit = ???
+
+  private def writeFeatures(): Unit = {
+
+    if (featuresBuffer.nonEmpty) {
+      config.appendFeatures(featuresBuffer)
+      featuresBuffer = Seq.empty
+    }
+  }
 }
