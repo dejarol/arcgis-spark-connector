@@ -1,8 +1,8 @@
 package io.github.dejarol.arcgis.spark.connector.read
 
+import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import io.github.dejarol.arcgis.spark.connector.read.config.ReadConfig
 import io.github.dejarol.arcgis.spark.connector.read.encoding.ArcgisFeatureToInternalRowEncoder
-import io.github.dejarol.arcgis.spark.connector.read.models.ArcgisFeature
 import io.github.dejarol.arcgis.spark.connector.read.partitioning.ArcgisPartition
 import org.apache.spark.internal.Logging
 import org.apache.spark.sql.catalyst.InternalRow

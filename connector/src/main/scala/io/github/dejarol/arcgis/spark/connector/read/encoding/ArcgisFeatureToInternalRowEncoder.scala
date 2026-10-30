@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.read.encoding
 
-import io.github.dejarol.arcgis.spark.connector.read.models.ArcgisFeature
+import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import org.apache.spark.sql.catalyst.InternalRow
 
 /**

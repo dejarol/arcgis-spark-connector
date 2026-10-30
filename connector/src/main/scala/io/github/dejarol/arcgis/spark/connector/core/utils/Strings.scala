@@ -1,5 +1,9 @@
 package io.github.dejarol.arcgis.spark.connector.core.utils
 
+import org.apache.spark.unsafe.types.UTF8String
+
+import java.nio.charset.StandardCharsets
+
 /**
  * Helpers for wrapping strings with quotes and parentheses.
  *
@@ -24,4 +28,17 @@ object Strings {
    * @since 0.3.0
    */
   def withParenthesis(s: String): String = f"($s)"
+
+  /**
+   * TODO
+   * @param s
+   * @return
+   */
+  def fromUTF8String(s: UTF8String): String = {
+
+    new String(
+      s.getBytes,
+      StandardCharsets.UTF_8
+    )
+  }
 }

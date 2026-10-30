@@ -1,8 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.read.encoding
 
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriFieldType, EsriGeometryType, FeatureLayerField}
 import io.github.dejarol.arcgis.spark.connector.core.{UnsupportedArcgisGeometryTypeException, UnsupportedEsriFieldTypeException}
-import io.github.dejarol.arcgis.spark.connector.read.models.ArcgisFeature
 import org.apache.spark.sql.catalyst.InternalRow
 import org.json4s.JsonAST.JValue
 

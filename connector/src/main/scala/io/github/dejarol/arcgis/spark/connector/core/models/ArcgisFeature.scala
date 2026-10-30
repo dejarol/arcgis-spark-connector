@@ -1,4 +1,4 @@
-package io.github.dejarol.arcgis.spark.connector.read.models
+package io.github.dejarol.arcgis.spark.connector.core.models
 
 import org.json4s.JsonAST.JValue
 

@@ -3,6 +3,7 @@ package io.github.dejarol.arcgis.spark.connector
 import io.github.dejarol.arcgis.spark.connector.read.ArcgisScanBuilder
 import io.github.dejarol.arcgis.spark.connector.read.config.ReadConfig
 import io.github.dejarol.arcgis.spark.connector.write.ArcgisWriteBuilder
+import io.github.dejarol.arcgis.spark.connector.write.config.WriteConfig
 import org.apache.spark.sql.connector.catalog.{SupportsRead, SupportsWrite, Table, TableCapability}
 import org.apache.spark.sql.connector.read.ScanBuilder
 import org.apache.spark.sql.connector.write.{LogicalWriteInfo, WriteBuilder}
@@ -79,6 +80,9 @@ class ArcgisTable(
    */
   override def newWriteBuilder(info: LogicalWriteInfo): WriteBuilder = {
 
-    new ArcgisWriteBuilder()
+    new ArcgisWriteBuilder(
+      WriteConfig.fromCIMap(info.options()),
+      info.schema()
+    )
   }
 }

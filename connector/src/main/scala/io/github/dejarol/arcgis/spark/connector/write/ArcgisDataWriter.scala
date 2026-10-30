@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write
 
-import io.github.dejarol.arcgis.spark.connector.read.models.ArcgisFeature
+import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import io.github.dejarol.arcgis.spark.connector.write.config.WriteConfig
 import io.github.dejarol.arcgis.spark.connector.write.decoding.InternalRowToArcgisFeatureDecoder
 import org.apache.spark.sql.catalyst.InternalRow

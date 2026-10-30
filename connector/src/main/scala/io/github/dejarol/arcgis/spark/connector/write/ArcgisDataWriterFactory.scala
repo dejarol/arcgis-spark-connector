@@ -1,12 +1,19 @@
 package io.github.dejarol.arcgis.spark.connector.write
 
+import io.github.dejarol.arcgis.spark.connector.core.schema.SchemaUtils
+import io.github.dejarol.arcgis.spark.connector.write.config.WriteConfig
+import io.github.dejarol.arcgis.spark.connector.write.decoding.InternalRowToArcgisFeatureDecoderImpl
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.connector.write.{DataWriter, DataWriterFactory}
+import org.apache.spark.sql.types.StructType
 
 /**
  * TODO
  */
-class ArcgisDataWriterFactory
+class ArcgisDataWriterFactory(
+                               private val config: WriteConfig,
+                               private val schema: StructType
+                             )
   extends DataWriterFactory {
 
   /** TODO
@@ -16,6 +23,14 @@ class ArcgisDataWriterFactory
    */
   override def createWriter(partitionId: Int, taskId: Long): DataWriter[InternalRow] = {
 
-    new ArcgisDataWriter(null, null)
+    val (layerFields, geometryType) = config.getFeatureLayerFieldsAndGeometry
+    new ArcgisDataWriter(
+      config,
+      InternalRowToArcgisFeatureDecoderImpl.build(
+        schema,
+        SchemaUtils.GEOMETRY_COLUMN_NAME,
+        layerFields, geometryType
+      )
+    )
   }
 }

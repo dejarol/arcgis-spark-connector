@@ -1,7 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.read.models
 
 import io.github.dejarol.arcgis.spark.connector.core.EmptyOrNonEmpty
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField, SpatialReference}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriGeometryType, FeatureLayerField, SpatialReference}
 
 /**
  * Body of an ArcGIS feature layer query response.

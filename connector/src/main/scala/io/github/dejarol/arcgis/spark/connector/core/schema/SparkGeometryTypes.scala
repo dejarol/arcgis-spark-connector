@@ -9,7 +9,7 @@ import org.apache.spark.sql.types.StructType
  *
  * @since 0.1.0
  */
-object GeometryTypes {
+object SparkGeometryTypes {
 
   /**
    * Spark schema of an ArcGIS spatial reference.
