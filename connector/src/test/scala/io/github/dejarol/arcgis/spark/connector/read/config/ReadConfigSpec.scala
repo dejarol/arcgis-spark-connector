@@ -1,12 +1,8 @@
 package io.github.dejarol.arcgis.spark.connector.read.config
 
 import io.github.dejarol.arcgis.spark.connector.core.ConfigSpec
-import io.github.dejarol.arcgis.spark.connector.core.config.{BaseConfig, NoSuchPropertyException}
-import io.github.dejarol.arcgis.spark.connector.core.http.{DefaultSyncBackendFactory, DisabledCertValidationBackendFactory}
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
 import org.scalatest.OptionValues
-import org.scalatest.enablers.KeyMapping
-import sttp.model.Uri
 
 import java.util
 
@@ -14,7 +10,7 @@ class ReadConfigSpec
   extends ConfigSpec
     with OptionValues {
 
-  import ReadConfigSpec._
+  import ConfigSpec._
 
   private lazy val emptyReadConfig: ReadConfig = ReadConfig(EMPTY_CIMAP)
 
@@ -61,27 +57,6 @@ class ReadConfigSpec
   describe(anInstanceOf[ReadConfig]) {
     describe(SHOULD) {
       describe("retrieve") {
-        it("the layerUri") {
-
-          // [1.1] Empty config
-          a[NoSuchPropertyException] shouldBe thrownBy {
-            emptyReadConfig.layerUri
-          }
-
-          // [1.2] Config with 'layerUri' option
-          val value = "http://localhost:6080/arcgis/rest/services/ServiceName/MapServer/0"
-          val configWithLayerUriOption = ReadConfig(
-            createSingletonCIMap(ReadConfig.LAYER_URI_KEY, value)
-          )
-          configWithLayerUriOption.layerUri shouldBe Uri.unsafeParse(value)
-
-          // [1.3] Config with 'path' option
-          val configWithPathOption = ReadConfig(
-            createSingletonCIMap("path", value)
-          )
-
-          configWithPathOption.layerUri shouldBe Uri.unsafeParse(value)
-        }
 
         it("query options") {
 
@@ -117,48 +92,6 @@ class ReadConfigSpec
           partitioningConfig shouldNot be(empty)
           partitioningConfig should contain key "k1"
           partitioningConfig shouldNot contain key "k2"
-        }
-
-        it("the backend factory") {
-
-          // [1] Default: option is missing
-          emptyReadConfig.backendFactory shouldBe a[DefaultSyncBackendFactory.type]
-
-          // [2] options is set to false
-          ReadConfig(
-            createCIMap(
-              Map(
-                ReadConfig.DISABLE_CERT_VALIDATION -> "false"
-              )
-            )
-          ).backendFactory shouldBe a[DefaultSyncBackendFactory.type]
-
-          // [3] option is set to true
-          ReadConfig(
-            createCIMap(
-              Map(
-                ReadConfig.DISABLE_CERT_VALIDATION -> "true"
-              )
-            )
-          ).backendFactory shouldBe a[DisabledCertValidationBackendFactory.type]
-        }
-
-        it("auth options") {
-
-          emptyReadConfig.authConfig shouldBe empty
-
-          val authConfig = ReadConfig(
-            createCIMap(
-              Map(
-                ReadConfig.AUTH_PREFIX + "k1" -> "v1",
-                "k2" -> "v2"
-              )
-            )
-          ).authConfig
-
-          authConfig shouldNot be(empty)
-          authConfig should contain key "k1"
-          authConfig shouldNot contain key "k2"
         }
 
         it("pushdownPredicate") {
@@ -230,15 +163,4 @@ class ReadConfigSpec
       }
     }
   }
-}
-
-object ReadConfigSpec {
-
-  /**
-   * Enables ScalaTest `contain key` matchers on [[BaseConfig]].
-   *
-   * @since 0.1.0
-   */
-  lazy implicit val BASE_CONFIG_KEY_MAPPING: KeyMapping[BaseConfig] =
-    (map: BaseConfig, key: Any) => map.contains(String.valueOf(key))
 }

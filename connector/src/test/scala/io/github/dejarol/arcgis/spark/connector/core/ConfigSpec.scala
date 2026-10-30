@@ -1,6 +1,8 @@
 package io.github.dejarol.arcgis.spark.connector.core
 
+import io.github.dejarol.arcgis.spark.connector.core.config.BaseConfig
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
+import org.scalatest.enablers.KeyMapping
 
 /**
  * Base suite for tests that build Spark case-insensitive configuration maps.
@@ -45,4 +47,15 @@ trait ConfigSpec
 
     CaseInsensitiveMap(map)
   }
+}
+
+object ConfigSpec {
+
+  /**
+   * Enables ScalaTest `contain key` matchers on [[BaseConfig]].
+   *
+   * @since 0.1.0
+   */
+  lazy implicit val BASE_CONFIG_KEY_MAPPING: KeyMapping[BaseConfig] =
+    (map: BaseConfig, key: Any) => map.contains(String.valueOf(key))
 }

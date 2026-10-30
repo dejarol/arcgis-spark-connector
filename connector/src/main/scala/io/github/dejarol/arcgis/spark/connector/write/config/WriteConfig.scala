@@ -1,8 +1,9 @@
 package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
-import io.github.dejarol.arcgis.spark.connector.core.config.{BaseConfig, PropertyConversions}
+import io.github.dejarol.arcgis.spark.connector.core.config.{IOConfig, PropertyConversions}
 import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
 
@@ -10,7 +11,7 @@ import org.apache.spark.sql.util.CaseInsensitiveStringMap
  * @param properties configuration entries keyed by property name
  */
 case class WriteConfig(override protected val properties: CaseInsensitiveMap[String])
-  extends BaseConfig(properties) {
+  extends IOConfig(properties) {
 
   import WriteConfig._
 
@@ -27,10 +28,53 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
     )
   }
 
+  /** TODO
+   * @return
+   */
+  private def writeRequestsHandler(): WriteRequestHandler = {
+
+    WriteRequestHandler(
+      backendFactory.buildBackend()
+    )
+  }
+
+  /**
+   * Requests an ArcGIS token when authentication options are complete.
+   *
+   * @return the generated token, or `None` if root URL or credentials are missing
+   * @since 0.3.0
+   */
+  private def maybeRequestToken: Option[String] = {
+
+    maybeRequestTokenUsingHandler(
+      writeRequestsHandler()
+    )
+  }
+
+  /** TODO
+   * @param action
+   * @tparam R
+   * @return
+   */
+  private def withRequestHandlerDo[R](action: WriteRequestHandler => R): R = {
+
+    action(
+      WriteRequestHandler(
+        backendFactory.buildBackend()
+      )
+    )
+  }
+
+  /** TODO
+   * @return
+   */
   def getFeatureLayerFieldsAndGeometry: (Seq[FeatureLayerField], EsriGeometryType) = {
 
-    // TODO
-    (Seq.empty, EsriGeometryType.POINT)
+    withRequestHandlerDo {
+      _.getFeatureLayerFieldsAndGeometry(
+        layerUri, None, maybeRequestToken
+      )
+    }
   }
 }
 

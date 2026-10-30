@@ -1,17 +1,14 @@
 package io.github.dejarol.arcgis.spark.connector.read.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
-import io.github.dejarol.arcgis.spark.connector.core.config.{AuthConfig, BaseConfig, ExtendableConfig, NoSuchPropertyException, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.core.http.{BackendFactory, DefaultSyncBackendFactory, DisabledCertValidationBackendFactory}
+import io.github.dejarol.arcgis.spark.connector.core.config._
 import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
 import io.github.dejarol.arcgis.spark.connector.core.utils.Strings
 import io.github.dejarol.arcgis.spark.connector.read.QueryLayerParameters
 import io.github.dejarol.arcgis.spark.connector.read.http.ReadRequestHandler
 import io.github.dejarol.arcgis.spark.connector.read.models.QueryLayerResponse
-import org.apache.spark.internal.Logging
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
-import sttp.model.Uri
 
 /**
  * Spark DataSource read options for querying an ArcGIS feature layer.
@@ -20,9 +17,8 @@ import sttp.model.Uri
  * @since 0.1.0
  */
 case class ReadConfig(override protected val properties: CaseInsensitiveMap[String])
-  extends BaseConfig(properties)
-    with ExtendableConfig[ReadConfig]
-      with Logging {
+  extends IOConfig(properties)
+    with ExtendableConfig[ReadConfig] {
 
   import ReadConfig._
 
@@ -41,37 +37,7 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
     )
   }
 
-  /**
-   * Returns the STTP backend factory selected by the certificate-validation option.
-   *
-   * @return [[DisabledCertValidationBackendFactory]] when disabled, otherwise [[DefaultSyncBackendFactory]]
-   * @since 0.2.0
-   */
-  def backendFactory: BackendFactory = {
 
-    val disableCertValidation = getAs[Boolean](
-      DISABLE_CERT_VALIDATION, PropertyConversions.ToBoolean, false
-    )
-    if (disableCertValidation) {
-      log.warn("Disabling certificate validation is highly discouraged. Use it at your own risk")
-      DisabledCertValidationBackendFactory
-    } else {
-      DefaultSyncBackendFactory
-    }
-  }
-
-  /**
-   * Returns authentication options taken from properties prefixed with <b>auth.</b>
-   *
-   * @return an authentication configuration with the prefix stripped from each key
-   * @since 0.2.0
-   */
-  def authConfig: AuthConfig = {
-
-    AuthConfig(
-      propertiesStartingWithPrefix(AUTH_PREFIX)
-    )
-  }
 
   /**
    * Returns a copy of this configuration with option <b>query.outFields</b> set to the list of
@@ -152,24 +118,6 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
   }
 
   /**
-   * Returns the URI of the ArcGIS feature layer to read.
-   *
-   * @return the parsed layer URI
-   * @since 0.1.0
-   */
-  def layerUri: Uri = {
-
-    getAs[Uri](LAYER_URI_KEY, PropertyConversions.ToUri).orElse(
-      getAs[Uri]("path", PropertyConversions.ToUri)
-    ).getOrElse {
-      throw new NoSuchPropertyException(
-        f"Neither 'path' or '$LAYER_URI_KEY' options were defined. " +
-          f"Please set one of the two for reading data from ARCGIS"
-      )
-    }
-  }
-
-  /**
    * Returns query options taken from properties prefixed with <b>query.</b>
    *
    * @return a query configuration with the prefix stripped from each key
@@ -223,6 +171,16 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
     )
   }
 
+  /** TODO
+   * @return
+   */
+  private def readRequestsHandler(): ReadRequestHandler = {
+
+    ReadRequestHandler(
+      backendFactory.buildBackend()
+    )
+  }
+
   /**
    * Runs an action against a request handler that uses the default STTP backend.
    *
@@ -231,14 +189,7 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the result of `action`
    * @since 0.1.0
    */
-  private def withRequestHandlerDo[R](action: ReadRequestHandler => R): R = {
-
-    action(
-      ReadRequestHandler(
-        backendFactory.buildBackend()
-      )
-    )
-  }
+  private def withRequestHandlerDo[R](action: ReadRequestHandler => R): R = action(readRequestsHandler())
 
   /**
    * Fetches the feature layer's fields and geometry type from ArcGIS.
@@ -294,13 +245,9 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
    */
   private def maybeRequestToken: Option[String] = {
 
-    val config = authConfig
-    for {
-      url <- config.rootUrl
-      parameters <- config.generateTokenParameters
-    } yield withRequestHandlerDo {
-      _.requestToken(url, parameters)
-    }
+    maybeRequestTokenUsingHandler(
+      readRequestsHandler()
+    )
   }
 }
 
@@ -346,13 +293,6 @@ object ReadConfig {
   }
 
   /**
-   * Property key for the feature layer URI.
-   *
-   * @since 0.1.0
-   */
-  final val LAYER_URI_KEY = "layerUri"
-
-  /**
    * Prefix of properties forwarded to [[QueryLayerConfig]].
    *
    * @since 0.1.0
@@ -365,20 +305,6 @@ object ReadConfig {
    * @since 0.1.0
    */
   final val PARTITIONING_PREFIX = "partitioning."
-
-  /**
-   * Property key for disabling TLS certificate validation.
-   *
-   * @since 0.2.0
-   */
-  final val DISABLE_CERT_VALIDATION = "disableCertValidation"
-
-  /**
-   * Prefix of properties forwarded to [[AuthConfig]].
-   *
-   * @since 0.2.0
-   */
-  final val AUTH_PREFIX = "auth."
 
   /**
    * Property key for enabling or disabling predicate pushdown.
