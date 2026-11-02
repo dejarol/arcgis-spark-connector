@@ -1,9 +1,8 @@
-package io.github.dejarol.arcgis.spark.connector.read
+package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http._
 import io.github.dejarol.arcgis.spark.connector.core.json.Customizations
 import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType}
-import io.github.dejarol.arcgis.spark.connector.read.models.QueryLayerResponse
 import sttp.client4.multipart
 import sttp.model.Uri
 

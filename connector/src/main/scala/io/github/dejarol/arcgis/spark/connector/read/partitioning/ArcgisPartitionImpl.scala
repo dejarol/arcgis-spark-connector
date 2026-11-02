@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.read.partitioning
 
-import io.github.dejarol.arcgis.spark.connector.read.QueryLayerParameters
+import io.github.dejarol.arcgis.spark.connector.read.http.QueryLayerParameters
 
 /**
  * Default [[ArcgisPartition]] that stores a partition identifier and its query pages.

@@ -4,9 +4,7 @@ import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config._
 import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
 import io.github.dejarol.arcgis.spark.connector.core.utils.Strings
-import io.github.dejarol.arcgis.spark.connector.read.QueryLayerParameters
-import io.github.dejarol.arcgis.spark.connector.read.http.ReadRequestHandler
-import io.github.dejarol.arcgis.spark.connector.read.models.QueryLayerResponse
+import io.github.dejarol.arcgis.spark.connector.read.http.{QueryLayerParameters, QueryLayerResponse, ReadRequestHandler}
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
 

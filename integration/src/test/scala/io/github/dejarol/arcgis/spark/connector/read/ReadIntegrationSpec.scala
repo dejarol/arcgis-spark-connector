@@ -1,5 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.read
 
+import io.github.dejarol.arcgis.spark.connector.core.config.IOConfig
 import io.github.dejarol.arcgis.spark.connector.core.schema.SchemaUtils
 import io.github.dejarol.arcgis.spark.connector.read.config.{QueryLayerConfig, ReadConfig}
 import io.github.dejarol.arcgis.spark.connector.{ArcgisIntegrationSpec, ArcgisTableProvider, SparkMixins}
@@ -61,7 +62,7 @@ class ReadIntegrationSpec
                                    ): Unit = {
 
     val df = invokeDatasourceWithOptions(
-      Map(ReadConfig.LAYER_URI_KEY -> layerUri.toString())
+      Map(IOConfig.LAYER_URI_KEY -> layerUri.toString())
     ).filter(actual)
 
     val maybeScan = scanImplementationOf(df)
@@ -77,7 +78,7 @@ class ReadIntegrationSpec
 
           val df = invokeDatasourceWithOptions(
             Map(
-              ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+              IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
               ReadConfig.QUERY_PREFIX + QueryLayerConfig.WHERE_KEY -> "GEOID = '01'"
             )
           )
@@ -89,7 +90,7 @@ class ReadIntegrationSpec
 
           val df = invokeDatasourceWithOptions(
             Map(
-              ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+              IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
               ReadConfig.QUERY_PREFIX + QueryLayerConfig.OBJECT_IDS_KEY -> "1"
             )
           )
@@ -102,7 +103,7 @@ class ReadIntegrationSpec
           val fields = Seq("GEOID", "NAME")
           val df = invokeDatasourceWithOptions(
             Map(
-              ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+              IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
               ReadConfig.QUERY_PREFIX + QueryLayerConfig.OUT_FIELDS_KEY -> fields.mkString(",")
             )
           )
@@ -116,7 +117,7 @@ class ReadIntegrationSpec
             val fields = Seq("OBJECTID")
             val df = invokeDatasourceWithOptions(
               Map(
-                ReadConfig.LAYER_URI_KEY -> pointLayerUri.toString(),
+                IOConfig.LAYER_URI_KEY -> pointLayerUri.toString(),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.OUT_FIELDS_KEY -> fields.mkString(","),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.RETURN_GEOMETRY_KEY -> "true"
               )
@@ -135,7 +136,7 @@ class ReadIntegrationSpec
             val fields = Seq("GEOID", "NAME")
             val df = invokeDatasourceWithOptions(
               Map(
-                ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+                IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.OUT_FIELDS_KEY -> fields.mkString(","),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.RETURN_GEOMETRY_KEY -> "true"
               )
@@ -159,7 +160,7 @@ class ReadIntegrationSpec
             val requiredColumns = Seq("GEOID", "NAME")
             val df = invokeDatasourceWithOptions(
               Map(
-                ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString()
+                IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString()
               )
             ).select(requiredColumns.map(f.col): _*)
 
@@ -187,7 +188,7 @@ class ReadIntegrationSpec
             val requiredColumns = Seq("GEOID", "NAME")
             val df = invokeDatasourceWithOptions(
               Map(
-                ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+                IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.RETURN_GEOMETRY_KEY -> "true"
               )
             ).select(requiredColumns.map(f.col): _*)
@@ -220,7 +221,7 @@ class ReadIntegrationSpec
             val requiredColumns = Seq("GEOID", "NAME", SchemaUtils.GEOMETRY_COLUMN_NAME)
             val df = invokeDatasourceWithOptions(
               Map(
-                ReadConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
+                IOConfig.LAYER_URI_KEY -> polygonLayerUri.toString(),
                 ReadConfig.QUERY_PREFIX + QueryLayerConfig.RETURN_GEOMETRY_KEY -> "true"
               )
             ).select(requiredColumns.map(f.col): _*)

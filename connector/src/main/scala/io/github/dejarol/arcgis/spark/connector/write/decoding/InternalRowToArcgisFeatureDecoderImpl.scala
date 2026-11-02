@@ -10,8 +10,8 @@ import org.json4s.{JObject, JValue}
  * @param attributesDecoders
  */
 case class InternalRowToArcgisFeatureDecoderImpl(
-                                                  private val attributesDecoders: Map[DecodingColumn, SparkInternalValueDecoder],
-                                                  private val geometryDecoder: (DecodingColumn, SparkInternalValueDecoder)
+                                                  private val attributesDecoders: Map[InternalColumn, SparkInternalValueDecoder],
+                                                  private val geometryDecoder: (InternalColumn, SparkInternalValueDecoder)
                                                 )
   extends InternalRowToArcgisFeatureDecoder {
 
@@ -68,7 +68,7 @@ object InternalRowToArcgisFeatureDecoderImpl {
     val sparkFieldsWithNamesakeLayerField = schema.zipWithIndex.collect {
       case (field, i) if !field.name.equals(geometryColName) & layerFieldsMap.contains(field.name) =>
         (
-          DecodingColumn(field.name, i, field.dataType),
+          InternalColumn(field.name, i, field.dataType),
           layerFieldsMap(field.name).`type`
         )
     }.toMap

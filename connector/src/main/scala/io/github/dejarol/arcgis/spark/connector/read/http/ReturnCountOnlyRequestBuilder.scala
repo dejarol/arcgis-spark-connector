@@ -1,8 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder}
-import io.github.dejarol.arcgis.spark.connector.read.QueryLayerParameters
-import io.github.dejarol.arcgis.spark.connector.read.models.ReturnCountOnlyResponse
 import sttp.client4.multipart
 import sttp.model.Uri
 

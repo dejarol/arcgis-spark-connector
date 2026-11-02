@@ -79,8 +79,8 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
                     ): Unit = {
 
     withRequestHandlerDo {
-      _.appendFeatures(
-        layerUri, features, maybeRequestToken
+      _.addFeatures(
+        layerUri, features, ""
       )
     }
   }

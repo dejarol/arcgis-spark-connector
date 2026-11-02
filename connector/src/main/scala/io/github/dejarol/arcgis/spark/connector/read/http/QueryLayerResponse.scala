@@ -1,4 +1,4 @@
-package io.github.dejarol.arcgis.spark.connector.read.models
+package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.EmptyOrNonEmpty
 import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriGeometryType, FeatureLayerField, SpatialReference}

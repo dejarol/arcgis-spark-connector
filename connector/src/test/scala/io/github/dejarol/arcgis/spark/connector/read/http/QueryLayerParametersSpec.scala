@@ -1,4 +1,4 @@
-package io.github.dejarol.arcgis.spark.connector.read
+package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.AsMultiPartSpec
 import org.scalatest.OptionValues

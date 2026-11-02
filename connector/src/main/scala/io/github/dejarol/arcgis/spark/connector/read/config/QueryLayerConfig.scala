@@ -1,7 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.read.config
 
 import io.github.dejarol.arcgis.spark.connector.core.config.{BaseConfig, ExtendableConfig, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.read.QueryLayerParameters
+import io.github.dejarol.arcgis.spark.connector.read.http.QueryLayerParameters
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 
 /**

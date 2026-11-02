@@ -1,4 +1,4 @@
-package io.github.dejarol.arcgis.spark.connector.read
+package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.AsMultiParts
 import sttp.client4.{BasicBodyPart, multipart}
