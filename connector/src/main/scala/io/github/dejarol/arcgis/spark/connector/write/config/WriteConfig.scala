@@ -15,6 +15,8 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 
   import WriteConfig._
 
+  private lazy val token: String = requestToken()
+
   /**
    * TODO
    * @return
@@ -26,6 +28,17 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
       PropertyConversions.ToInteger,
       BATCH_SIZE_DEFAULT
     )
+  }
+
+  /** TODO
+   * @return
+   */
+  def requestToken(): String = {
+
+    maybeRequestToken match {
+      case Some(value) => value
+      case None => throw new RuntimeException("TODO") // TODO: custom exception
+    }
   }
 
   /** TODO
@@ -80,7 +93,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 
     withRequestHandlerDo {
       _.addFeatures(
-        layerUri, features, ""
+        layerUri, token, features
       )
     }
   }

@@ -18,7 +18,7 @@ object IntegrationSecretsSuppliers {
   private object EnvSupplier
     extends IntegrationSecretsSupplier {
 
-    override def root(): String = getPropertyOfThrow("CI_ARCGIS_TESTING_ROOT")
+    override def root(): String = getPropertyOfThrow("CI_ARCGIS_ROOT")
     override def username(): String = getPropertyOfThrow("CI_ARCGIS_USERNAME")
     override def password(): String = getPropertyOfThrow("CI_ARCGIS_PASSWORD")
 

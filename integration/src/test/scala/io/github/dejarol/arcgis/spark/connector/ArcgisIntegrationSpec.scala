@@ -1,7 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector
 
 import io.github.dejarol.arcgis.spark.connector.core.BasicSpec
-import sttp.model.Uri
 
 import java.util.Properties
 import scala.io.Source
@@ -12,7 +11,8 @@ import scala.io.Source
  * Provides shared credentials, authentication and integration-test configuration.
  */
 trait ArcgisIntegrationSpec
-  extends BasicSpec {
+  extends BasicSpec
+    with URIMixins {
 
   import ArcgisIntegrationSpec._
 
@@ -22,13 +22,6 @@ trait ArcgisIntegrationSpec
   protected final lazy val pointLayerUri = uriFromString(
     INTEGRATION_PROPERTIES.getProperty("ci.arcgis.test.pointLayerWithDate.layerUri")
   )
-
-  /**
-   * Converts a string to a URI
-   * @param string the raw URI string
-   * @return the parsed URI
-   */
-  protected final def uriFromString(string: String): Uri = Uri.unsafeParse(string)
 }
 
 object ArcgisIntegrationSpec {

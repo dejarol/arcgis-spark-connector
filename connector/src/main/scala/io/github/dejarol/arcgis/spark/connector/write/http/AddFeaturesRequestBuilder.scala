@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
-import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder, initialRequest}
+import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder}
 import io.github.dejarol.arcgis.spark.connector.core.json.Json4SUtils
 import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import sttp.client4.multipart
@@ -15,7 +15,7 @@ case class AddFeaturesRequestBuilder(
 
   override def build(initial: PReqType): EitherReq[Throwable, AddFeaturesResponse] = {
 
-    initialRequest()
+    initial
       .post(layerUri.addPath("addFeatures"))
       .multipartBody(
         multipart("f", "json"),
