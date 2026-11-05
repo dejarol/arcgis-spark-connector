@@ -26,7 +26,6 @@ trait ArcgisIntegrationSpec
 
 object ArcgisIntegrationSpec {
 
-  lazy val SECRETS_SUPPLIER: IntegrationSecretsSupplier = IntegrationSecretsSuppliers.create()
   lazy val INTEGRATION_PROPERTIES: Properties = readIntegrationProperties()
 
   /**

@@ -14,6 +14,25 @@ case class WriteRequestHandler(override protected val backend: SyncBackend)
 
   /** TODO
    * @param rootUri
+   * @param token
+   * @param title
+   * @return
+   */
+  def featureServiceExists(
+                            rootUri: Uri,
+                            token: String,
+                            title: String
+                          ): Boolean = {
+
+    unsafelySend(
+      SearchSingleItemByTitleRequestBuilder(
+        rootUri, token, title, SearchItemType.FEATURE_SERVICE
+      )
+    ).existsResultWithTitle(title)
+  }
+
+  /** TODO
+   * @param rootUri
    * @param username
    * @param token
    * @param createParameters
@@ -33,6 +52,12 @@ case class WriteRequestHandler(override protected val backend: SyncBackend)
     )
   }
 
+  /** TODO
+   * @param serviceUri
+   * @param token
+   * @param serviceDefinition
+   * @return
+   */
   def addDefinitionToService(
                               serviceUri: Uri,
                               token: String,

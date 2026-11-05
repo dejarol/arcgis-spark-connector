@@ -21,6 +21,13 @@ object Strings {
   def withSingleQuote(s: String): String = f"'$s'"
 
   /**
+   * TODO
+   * @param s
+   * @return
+   */
+  def withDoubleQuote(s: String): String = String.format("\"%s\"", s)
+
+  /**
    * Wraps a string in parentheses.
    *
    * @param s string to wrap

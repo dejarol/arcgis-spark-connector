@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
-import io.github.dejarol.arcgis.spark.connector.{ArcgisIntegrationSpec, ArcgisSingletonToken}
+import io.github.dejarol.arcgis.spark.connector.{ArcgisIntegrationSingleton, ArcgisIntegrationSpec}
 import io.github.dejarol.arcgis.spark.connector.core.http.DefaultSyncBackendFactory
 import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriFieldType, EsriGeometryType, FeatureLayerField, SpatialReference}
 import org.json4s.JsonAST.{JDouble, JInt, JObject, JString}
@@ -8,29 +8,39 @@ import org.json4s.JsonAST.{JDouble, JInt, JObject, JString}
 class WriteRequestHandlerIntegrationSpec
   extends ArcgisIntegrationSpec {
 
-  private lazy val token = ArcgisSingletonToken.tokenValue()
+  private lazy val (rootURI, username, token) = (
+    ArcgisIntegrationSingleton.rootURI(),
+    ArcgisIntegrationSingleton.username(),
+    ArcgisIntegrationSingleton.token()
+  )
   private lazy val handler = WriteRequestHandler(
     DefaultSyncBackendFactory.buildBackend()
   )
 
   describe(anInstanceOf[WriteRequestHandler]) {
     describe(SHOULD) {
-      it("create a feature service") {
+      it("manage the lifecycle of a feature service") {
 
-        val response = handler.createFeatureService(
-          uriFromString("https://dejarol.maps.arcgis.com/sharing/rest"),
-          "carloni.luca91",
-          token,
-          CreateFeatureServiceParameters(
-            "aPointService",
-            2000,
-            "JSON, PBF",
-            "Create,Delete,Query,Update,Editing",
-            SpatialReference(wkid = Some(4326), latestWkid = None)
+        // First assertion: the service should not exist
+        val serviceName = "aFirstService"
+        handler.featureServiceExists(
+          rootURI, token, serviceName
+        ) shouldBe false
+
+        // Second assertion: create the service and assert its existence
+        handler.createFeatureService(
+          rootURI, username, token, CreateFeatureServiceParameters(
+            serviceName, 1000, Seq(FeatureServiceQueryFormat.JSON),
+            Seq(FeatureServiceCapability.CREATE, FeatureServiceCapability.DELETE),
+            SpatialReference.withWKID(4326)
           )
         )
 
-        println(response)
+        handler.featureServiceExists(
+          rootURI, token, serviceName
+        ) shouldBe true
+
+        // Third assertion: delete the service and assert that it doesn't exist anymore
       }
 
       ignore("add a definition to an existing service") {

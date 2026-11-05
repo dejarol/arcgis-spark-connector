@@ -5,6 +5,12 @@ import io.github.dejarol.arcgis.spark.connector.core.json.Json4SUtils
 import sttp.client4.multipart
 import sttp.model.Uri
 
+/** TODO
+ * @param rootUri
+ * @param username
+ * @param token
+ * @param createFeatureServiceParameters
+ */
 case class CreateFeatureServiceRequestBuilder(
                                                private val rootUri: Uri,
                                                private val username: String,

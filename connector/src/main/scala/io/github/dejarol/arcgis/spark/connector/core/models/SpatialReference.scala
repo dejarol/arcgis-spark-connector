@@ -11,3 +11,19 @@ case class SpatialReference(
                              wkid: Option[Int],
                              latestWkid: Option[Int]
                            )
+
+object SpatialReference {
+
+  /**
+   * TODO
+   * @param wkid
+   * @return
+   */
+  def withWKID(wkid: Int): SpatialReference = {
+
+    SpatialReference(
+      wkid = Some(wkid),
+      None
+    )
+  }
+}

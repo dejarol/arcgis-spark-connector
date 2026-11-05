@@ -11,6 +11,7 @@ class StringsSpec
 
         Strings.withSingleQuote("hello") shouldBe "'hello'"
         Strings.withParenthesis("hello") shouldBe "(hello)"
+        Strings.withDoubleQuote("hello") shouldBe "\"hello\""
       }
     }
   }
