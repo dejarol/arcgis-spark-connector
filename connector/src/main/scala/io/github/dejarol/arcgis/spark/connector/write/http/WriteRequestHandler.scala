@@ -1,66 +1,77 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.BaseRequestHandler
-import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
-import org.json4s.JsonAST.JValue
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, FeatureLayerDefinition}
 import sttp.client4.SyncBackend
 import sttp.model.Uri
 
 /** TODO
  * @param backend STTP backend used to send requests
  */
-case class WriteRequestHandler(override protected val backend: SyncBackend)
+case class WriteRequestHandler(
+                                override protected val backend: SyncBackend,
+                                private val rootURI: Uri,
+                                private val token: String
+                              )
   extends BaseRequestHandler(backend) {
 
-  /** TODO
-   * @param rootUri
-   * @param token
+  /**
+   * TODO
    * @param title
    * @return
    */
-  def featureServiceExists(
-                            rootUri: Uri,
-                            token: String,
-                            title: String
-                          ): Boolean = {
+  def maybeFeatureServiceWithTitle(title: String): Option[SearchResponseResult] = {
 
     unsafelySend(
       SearchSingleItemByTitleRequestBuilder(
-        rootUri, token, title, SearchItemType.FEATURE_SERVICE
+        rootURI, token, title, SearchItemType.FEATURE_SERVICE
       )
-    ).existsResultWithTitle(title)
+    ).results.headOption
   }
 
   /** TODO
-   * @param rootUri
+   * @param title
+   * @return
+   */
+  def featureServiceExists(title: String): Boolean = maybeFeatureServiceWithTitle(title).isDefined
+
+  /** TODO
    * @param username
-   * @param token
    * @param createParameters
    * @return
    */
   def createFeatureService(
-                            rootUri: Uri,
                             username: String,
-                            token: String,
                             createParameters: CreateFeatureServiceParameters
                           ): CreateFeatureServiceResponse = {
 
     unsafelySend(
       CreateFeatureServiceRequestBuilder(
-        rootUri, username, token, createParameters
+        rootURI, username, token, createParameters
       )
     )
   }
 
   /** TODO
+   * @param layerURI
+   * @return
+   */
+  def getFeatureLayerDefinition(
+                               layerURI: Uri
+                               ): FeatureLayerDefinition = {
+
+    super.getFeatureLayerDefinition(
+      layerURI, Some(token), None
+    )
+  }
+
+  /** TODO
    * @param serviceUri
-   * @param token
    * @param serviceDefinition
    * @return
    */
   def addDefinitionToService(
                               serviceUri: Uri,
-                              token: String,
                               serviceDefinition: FeatureServiceDefinition
                             ): AddDefinitionToServiceResponse = {
 
@@ -72,6 +83,21 @@ case class WriteRequestHandler(override protected val backend: SyncBackend)
   }
 
   /** TODO
+   * @param username
+   * @param itemID
+   * @return
+   */
+  def deleteItem(
+                  username: String,
+                  itemID: String
+                ): DeleteItemResponse = {
+
+    unsafelySend(
+      DeleteItemRequestBuilder(rootURI, username, token, itemID)
+    )
+  }
+
+  /** TODO
    * @param layerUri
    * @param features
    * @param token
@@ -79,7 +105,6 @@ case class WriteRequestHandler(override protected val backend: SyncBackend)
    */
   def addFeatures(
                    layerUri: Uri,
-                   token: String,
                    features: Seq[ArcgisFeature],
                  ): AddFeaturesResponse = {
 

@@ -23,13 +23,13 @@ class ArcgisDataWriterFactory(
    */
   override def createWriter(partitionId: Int, taskId: Long): DataWriter[InternalRow] = {
 
-    val (layerFields, geometryType) = config.getFeatureLayerFieldsAndGeometry
+    val featureLayerDefinition = config.getFeatureLayerDefinition
     new ArcgisDataWriter(
       config,
       InternalRowToArcgisFeatureDecoderImpl.build(
         schema,
         SchemaUtils.GEOMETRY_COLUMN_NAME,
-        layerFields, geometryType
+        featureLayerDefinition.fields, featureLayerDefinition.geometryType
       )
     )
   }

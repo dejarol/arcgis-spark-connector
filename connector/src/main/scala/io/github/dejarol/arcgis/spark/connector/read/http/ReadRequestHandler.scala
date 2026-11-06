@@ -1,7 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.BaseRequestHandler
-import sttp.client4.{DefaultSyncBackend, SyncBackend}
+import sttp.client4.SyncBackend
 import sttp.model.Uri
 
 /**
@@ -56,22 +56,6 @@ case class ReadRequestHandler(override protected val backend: SyncBackend)
           where, objectIds, token
         )
       )
-    )
-  }
-}
-
-object ReadRequestHandler {
-
-  /**
-   * Creates a handler that uses STTP's default synchronous backend.
-   *
-   * @return a request handler backed by the default STTP backend
-   * @since 0.1.0
-   */
-  def withDefaultBackend(): ReadRequestHandler = {
-
-    new ReadRequestHandler(
-      DefaultSyncBackend()
     )
   }
 }

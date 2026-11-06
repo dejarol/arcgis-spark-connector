@@ -29,7 +29,7 @@ case class GetFeatureLayerDefinitionRequestBuilder(
     initial.get(
       featureLayerUri.addParams(paramsMaybeWithToken)
     ).response(
-      ResponseAsSuppliers.eitherThrowableOr[FeatureLayerDefinition](
+      ResponseAsFactory.eitherThrowableOr[FeatureLayerDefinition](
         Customizations.serializerForEnumWithAPIName[EsriGeometryType](),
         Customizations.serializerForEnumWithAPIName[EsriFieldType]()
       ).get()

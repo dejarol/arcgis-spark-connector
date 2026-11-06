@@ -28,7 +28,7 @@ case class QueryLayerUsingPostRequestBuilder(
       multipart("f", "json"),
       queryParameters.parts(): _*
     ).response(
-      ResponseAsSuppliers.eitherThrowableOr[QueryLayerResponse](
+      ResponseAsFactory.eitherThrowableOr[QueryLayerResponse](
         Customizations.serializerForEnumWithAPIName[EsriGeometryType](),
         Customizations.serializerForEnumWithAPIName[EsriFieldType]()
       ).get()

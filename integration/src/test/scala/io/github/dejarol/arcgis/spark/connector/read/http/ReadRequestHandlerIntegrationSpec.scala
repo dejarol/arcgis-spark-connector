@@ -1,6 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.ArcgisIntegrationSpec
+import io.github.dejarol.arcgis.spark.connector.core.http.DefaultSyncBackendFactory
 import io.github.dejarol.arcgis.spark.connector.core.models.EsriGeometryType
 import org.scalatest.{Inspectors, OptionValues}
 
@@ -9,7 +10,9 @@ class ReadRequestHandlerIntegrationSpec
     with OptionValues
       with Inspectors {
 
-  private lazy val handler = ReadRequestHandler.withDefaultBackend()
+  private lazy val handler = ReadRequestHandler(
+    DefaultSyncBackendFactory.buildBackend()
+  )
 
   /**
    * Asserts that a query response matches the expected geometry, feature count, and field set.
@@ -71,30 +74,6 @@ class ReadRequestHandlerIntegrationSpec
 
   describe(anInstanceOf[ReadRequestHandler]) {
     describe(SHOULD) {
-      describe("get feature layer fields and geometry") {
-        it("when outFields is not set") {
-
-          val (fields, geometryType) = handler.getFeatureLayerFieldsAndGeometry(
-            polygonLayerUri, None, None
-          )
-
-          fields shouldNot be (empty)
-          geometryType shouldEqual EsriGeometryType.POLYGON
-        }
-
-        it("when outFields is set") {
-
-          val outFields = Seq("geoid", "name")
-          val (fields, geometryType) = handler.getFeatureLayerFieldsAndGeometry(
-            polygonLayerUri, Some(outFields), None
-          )
-
-          fields should have size outFields.size
-          fields.map(_.name.toLowerCase) should contain theSameElementsInOrderAs outFields
-          geometryType shouldEqual EsriGeometryType.POLYGON
-        }
-      }
-
       describe("query a feature layer using post method") {
         it("applying a where condition, without returning the geometry") {
 

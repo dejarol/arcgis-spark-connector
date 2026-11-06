@@ -33,14 +33,14 @@ class ArcgisTableProvider
 
     // [1.1] Extract feature layer fields and geometry
     val readConfig = ReadConfig.fromCIMap(caseInsensitiveStringMap)
-    val (featureLayerFields, geometry) = readConfig.getFeatureLayerFieldsAndGeometry
+    val featureLayerDefinition = readConfig.getFeatureLayerDefinition
     val maybeGeometry = if (readConfig.shouldReturnGeometry) {
-      Some(geometry)
+      Some(featureLayerDefinition.geometryType)
     } else None
 
     // [1.2] Invoke schema conversion utils
     SchemaUtils.toStructType(
-      featureLayerFields, maybeGeometry
+      featureLayerDefinition.fields, maybeGeometry
     )
   }
 

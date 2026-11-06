@@ -44,16 +44,16 @@ class ArcgisPartitionReaderFactory(private val readConfig: ReadConfig)
    */
   private def setupPartitionReader(partition: ArcgisPartition): PartitionReader[InternalRow] = {
 
-    val (layerFields, layerGeometry) = readConfig.getFeatureLayerFieldsAndGeometry
+    val featureLayerDefinition = readConfig.getFeatureLayerDefinition
     val maybeGeometry: Option[EsriGeometryType] = if (readConfig.shouldReturnGeometry) {
-      Some(layerGeometry)
+      Some(featureLayerDefinition.geometryType)
     } else None
 
     new ArcgisPartitionReader(
       readConfig,
       partition,
       new ArcgisFeatureToInternalRowEncoderImpl(
-        layerFields, maybeGeometry
+        featureLayerDefinition.fields, maybeGeometry
       )
     )
   }

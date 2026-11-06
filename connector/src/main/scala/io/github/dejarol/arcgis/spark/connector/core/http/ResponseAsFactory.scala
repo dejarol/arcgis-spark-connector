@@ -11,12 +11,12 @@ import scala.util.Try
  *
  * @since 0.1.0
  */
-object ResponseAsSuppliers {
+object ResponseAsFactory {
 
   /**
    * Parses the response body as JSON and extracts a value of type `R`.
    *
-   * Do not instantiate directly; use [[ResponseAsSuppliers.eitherThrowableOr]] instead.
+   * Do not instantiate directly; use [[ResponseAsFactory.eitherThrowableOr]] instead.
    *
    * @param formats JSON formats used for extraction
    * @tparam R expected response payload type

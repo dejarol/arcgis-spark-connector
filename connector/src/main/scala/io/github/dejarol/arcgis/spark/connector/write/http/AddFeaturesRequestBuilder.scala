@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
-import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder}
+import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsFactory, SttpEitherThrowableOrValueBuilder}
 import io.github.dejarol.arcgis.spark.connector.core.json.Json4SUtils
 import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import sttp.client4.multipart
@@ -22,7 +22,7 @@ case class AddFeaturesRequestBuilder(
         multipart("token", token),
         multipart("features", Json4SUtils.asJSONString(features))
       ).response(
-        ResponseAsSuppliers.eitherThrowableOr[AddFeaturesResponse]().get()
+        ResponseAsFactory.eitherThrowableOr[AddFeaturesResponse]().get()
       )
   }
 }

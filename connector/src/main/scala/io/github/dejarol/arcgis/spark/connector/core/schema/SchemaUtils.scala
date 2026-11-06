@@ -79,4 +79,13 @@ object SchemaUtils {
 
     StructField(GEOMETRY_COLUMN_NAME, sparkGeometryType)
   }
+
+  /** TODO
+   * @param schema
+   * @return
+   */
+  def toFeatureLayerFields(schema: Seq[StructField]): Seq[FeatureLayerField] = {
+
+    Seq.empty
+  }
 }

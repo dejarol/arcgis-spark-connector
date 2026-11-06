@@ -17,7 +17,7 @@ case class GenerateTokenRequestBuilder(
                                       )
   extends SttpEitherThrowableOrValueBuilder[GenerateTokenResponse] {
 
-  import ResponseAsSuppliers._
+  import ResponseAsFactory._
 
   /**
    * Completes a partial STTP request into a generateToken POST.

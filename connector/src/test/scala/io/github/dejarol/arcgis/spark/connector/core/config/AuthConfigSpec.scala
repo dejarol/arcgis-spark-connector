@@ -17,59 +17,96 @@ class AuthConfigSpec
       describe("retrieve") {
         it("the root url") {
 
-          emptyConfig.rootUrl shouldBe empty
-          AuthConfig(
+          // Empty config
+          emptyConfig.safeRootURI shouldBe empty
+          a[NoSuchPropertyException] shouldBe thrownBy {
+            emptyConfig.rootURI
+          }
+
+          // Non-empty config
+          val nonEmptyConfig = AuthConfig(
             createSingletonCIMap(AuthConfig.ROOT_URL, url)
-          ).rootUrl.value shouldBe PropertyConversions.ToUri(url)
+          )
+
+          val expected = PropertyConversions.ToUri(url)
+          nonEmptyConfig.safeRootURI.value shouldBe expected
+          nonEmptyConfig.rootURI shouldBe expected
         }
 
         it("the username") {
 
-          emptyConfig.username shouldBe empty
-          AuthConfig(
+          // Empty config
+          emptyConfig.safeUsername shouldBe empty
+          a[NoSuchPropertyException] shouldBe thrownBy {
+            emptyConfig.username
+          }
+
+          // Non-empty config
+          val nonEmptyConfig = AuthConfig(
             createSingletonCIMap(AuthConfig.USERNAME, username)
-          ).username.value shouldBe username
+          )
+
+          nonEmptyConfig.safeUsername.value shouldBe username
+          nonEmptyConfig.username shouldBe username
         }
 
         it("the password") {
 
-          emptyConfig.password shouldBe empty
-          AuthConfig(
+          // Empty config
+          emptyConfig.safePassword shouldBe empty
+          a[NoSuchPropertyException] shouldBe thrownBy {
+            emptyConfig.password
+          }
+
+          // Non-empty config
+          val nonEmptyConfig = AuthConfig(
             createSingletonCIMap(AuthConfig.PASSWORD, password)
-          ).password.value shouldBe password
+          )
+
+          nonEmptyConfig.safePassword.value shouldBe password
+          nonEmptyConfig.password shouldBe password
         }
 
         it("the referer") {
 
-          emptyConfig.referer shouldBe empty
+          emptyConfig.referer shouldBe AuthConfig.DEFAULT_REFERER
           AuthConfig(
             createSingletonCIMap(AuthConfig.REFERER, referer)
-          ).referer.value shouldBe referer
+          ).referer shouldBe referer
         }
 
         it("the token expiration") {
 
-          emptyConfig.tokenExpirationMinutes shouldBe 60
+          emptyConfig.tokenExpirationMinutes shouldBe AuthConfig.DEFAULT_TOKEN_EXPIRATION_MINUTES
           AuthConfig(
             createSingletonCIMap(AuthConfig.TOKEN_EXPIRATION_MINUTES, "5")
           ).tokenExpirationMinutes shouldBe 5
         }
 
         describe("parameters for requesting a token") {
-          it("as an empty optional") {
+          it("when not all parameters are defined") {
 
-            emptyConfig.generateTokenParameters shouldBe empty
+            // Empty config: no object should be returned
+            emptyConfig.safeGenerateTokenParameters shouldBe empty
+            a[NoSuchPropertyException] shouldBe thrownBy {
+              emptyConfig.generateTokenParameters
+            }
 
-            // Only 1 parameter is set: the overall object should be a None
-            AuthConfig(
+            // Incomplete config: only 1 parameter is set. No object should be returned
+            val incompleteConfig = AuthConfig(
               createSingletonCIMap(AuthConfig.ROOT_URL, url)
-            ).generateTokenParameters shouldBe empty
+            )
+
+            incompleteConfig.safeGenerateTokenParameters shouldBe empty
+            a[NoSuchPropertyException] shouldBe thrownBy {
+              incompleteConfig.generateTokenParameters
+            }
           }
 
-          it("as a defined optional") {
+          it("when all parameters are defined") {
 
             // All parameters are set, we expect the object to exist
-            val maybeParameters = AuthConfig(
+            val config = AuthConfig(
               createCIMap(
                 Map(
                   AuthConfig.ROOT_URL -> url,
@@ -78,13 +115,21 @@ class AuthConfigSpec
                   AuthConfig.REFERER -> referer
                 )
               )
-            ).generateTokenParameters
-            maybeParameters shouldBe defined
-            val parameters = maybeParameters.get
-            parameters.username shouldBe username
-            parameters.password shouldBe password
-            parameters.referer shouldBe referer
-            parameters.duration shouldBe Duration.ofMinutes(60)
+            )
+
+            val safeParameters = config.safeGenerateTokenParameters
+            safeParameters shouldBe defined
+            val v1 = safeParameters.get
+            v1.username shouldBe username
+            v1.password shouldBe password
+            v1.referer shouldBe referer
+            v1.duration shouldBe Duration.ofMinutes(AuthConfig.DEFAULT_TOKEN_EXPIRATION_MINUTES)
+
+            val v2 = config.generateTokenParameters
+            v2.username shouldBe username
+            v2.password shouldBe password
+            v2.referer shouldBe referer
+            v2.duration shouldBe Duration.ofMinutes(AuthConfig.DEFAULT_TOKEN_EXPIRATION_MINUTES)
           }
         }
       }

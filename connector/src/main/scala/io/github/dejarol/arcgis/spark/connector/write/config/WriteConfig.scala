@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config.{IOConfig, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, FeatureLayerDefinition}
 import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
@@ -15,7 +15,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 
   import WriteConfig._
 
-  private lazy val token: String = requestToken()
+  private lazy val token: String = generateToken()
 
   /**
    * TODO
@@ -33,7 +33,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   /** TODO
    * @return
    */
-  def requestToken(): String = {
+  def generateToken(): String = {
 
     maybeRequestToken match {
       case Some(value) => value
@@ -47,7 +47,9 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   private def writeRequestsHandler(): WriteRequestHandler = {
 
     WriteRequestHandler(
-      backendFactory.buildBackend()
+      backendFactory.buildBackend(),
+      authConfig.rootURI,
+      token
     )
   }
 
@@ -74,12 +76,10 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   /** TODO
    * @return
    */
-  def getFeatureLayerFieldsAndGeometry: (Seq[FeatureLayerField], EsriGeometryType) = {
+  def getFeatureLayerDefinition: FeatureLayerDefinition = {
 
     withRequestHandlerDo {
-      _.getFeatureLayerFieldsAndGeometry(
-        layerUri, None, maybeRequestToken
-      )
+      _.getFeatureLayerDefinition(layerUri)
     }
   }
 
@@ -92,9 +92,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
                     ): Unit = {
 
     withRequestHandlerDo {
-      _.addFeatures(
-        layerUri, token, features
-      )
+      _.addFeatures(layerUri, features)
     }
   }
 }
@@ -111,6 +109,11 @@ object WriteConfig {
    */
   final val BATCH_SIZE_DEFAULT = 250
 
+  /**
+   * TODO
+   * @param map
+   * @return
+   */
   def fromCIMap(map: CaseInsensitiveStringMap): WriteConfig = {
 
     WriteConfig(

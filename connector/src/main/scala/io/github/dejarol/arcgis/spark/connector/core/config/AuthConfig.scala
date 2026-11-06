@@ -23,7 +23,12 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the parsed root URI, or `None` if unset
    * @since 0.2.0
    */
-  def rootUrl: Option[Uri] = getAs[Uri](ROOT_URL, PropertyConversions.ToUri)
+  def safeRootURI: Option[Uri] = getAs[Uri](ROOT_URL, PropertyConversions.ToUri)
+
+  /** TODO
+   * @return
+   */
+  def rootURI: Uri = unsafelyGetAs[Uri](ROOT_URL, PropertyConversions.ToUri)
 
   /**
    * Returns the account user name, if set.
@@ -31,7 +36,12 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the user name, or `None` if unset
    * @since 0.2.0
    */
-  def username: Option[String] = get(USERNAME)
+  def safeUsername: Option[String] = get(USERNAME)
+
+  /** TODO
+   * @return
+   */
+  def username: String = unsafelyGet(USERNAME)
 
   /**
    * Returns the account password, if set.
@@ -39,7 +49,12 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the password, or `None` if unset
    * @since 0.2.0
    */
-  def password: Option[String] = get(PASSWORD)
+  def safePassword: Option[String] = get(PASSWORD)
+
+  /** TODO
+   * @return
+   */
+  def password: String = unsafelyGet(PASSWORD)
 
   /**
    * Returns the HTTP referer sent with the generate-token request, if set.
@@ -47,7 +62,7 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the referer, or `None` if unset
    * @since 0.2.0
    */
-  def referer: Option[String] = get(REFERER)
+  def referer: String = getOrElse(REFERER, DEFAULT_REFERER)
 
   /**
    * Returns the requested token lifetime in minutes.
@@ -60,7 +75,7 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
     getAs[Int](
       TOKEN_EXPIRATION_MINUTES,
       PropertyConversions.ToInteger,
-      60
+      DEFAULT_TOKEN_EXPIRATION_MINUTES
     )
   }
 
@@ -70,16 +85,23 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the parameters, or `None` if any required credential is missing
    * @since 0.2.0
    */
-  def generateTokenParameters: Option[GenerateTokenParameters] = {
+  def safeGenerateTokenParameters: Option[GenerateTokenParameters] = {
 
     for {
-      u <- username
-      p <- password
-      r <- referer
+      u <- safeUsername
+      p <- safePassword
     } yield GenerateTokenParameters(
-      u, p, r, Duration.ofMinutes(
-        tokenExpirationMinutes
-      )
+      u, p, referer, Duration.ofMinutes(tokenExpirationMinutes)
+    )
+  }
+
+  /** TODO
+   * @return
+   */
+  def generateTokenParameters: GenerateTokenParameters = {
+
+    GenerateTokenParameters(
+      username, password, referer, Duration.ofMinutes(tokenExpirationMinutes)
     )
   }
 }
@@ -115,9 +137,19 @@ object AuthConfig {
   final val REFERER = "referer"
 
   /**
+   * TODO
+   */
+  final val DEFAULT_REFERER = "https://localhost"
+
+  /**
    * Property key for the requested token lifetime in minutes.
    *
    * @since 0.2.0
    */
   final val TOKEN_EXPIRATION_MINUTES = "tokenExpirationMinutes"
+
+  /**
+   *
+   */
+  final val DEFAULT_TOKEN_EXPIRATION_MINUTES = 60
 }

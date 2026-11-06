@@ -71,9 +71,17 @@ class IOConfig(override protected val properties: CaseInsensitiveMap[String])
 
     val config = authConfig
     for {
-      url <- config.rootUrl
-      parameters <- config.generateTokenParameters
+      url <- config.safeRootURI
+      parameters <- config.safeGenerateTokenParameters
     } yield handler.requestToken(url, parameters)
+  }
+
+  protected final def requestTokenUsingHandler(handler: BaseRequestHandler): String = {
+
+    handler.requestToken(
+      authConfig.rootURI,
+      authConfig.generateTokenParameters
+    )
   }
 }
 

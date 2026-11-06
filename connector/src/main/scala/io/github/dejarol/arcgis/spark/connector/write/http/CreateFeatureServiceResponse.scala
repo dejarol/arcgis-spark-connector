@@ -1,6 +1,10 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
+import io.github.dejarol.arcgis.spark.connector.core.config.PropertyConversions
+import sttp.model.Uri
+
 /** TODO
+ *
  * @param success
  * @param itemId
  * @param encodedServiceURL
@@ -14,15 +18,22 @@ case class CreateFeatureServiceResponse(
                                          serviceurl: Option[String]
                                        ) {
 
-  /** TODO
-   * @param encoded
+  /**
+   * TODO
    * @return
    */
-  def serviceAdminURL(encoded: Boolean): Option[String] = {
+  def serviceURLAsUri: Option[Uri] = serviceurl.map(PropertyConversions.ToUri(_))
 
-    val sourceURL: Option[String] = if (encoded) encodedServiceURL else serviceurl
-    sourceURL.map {
-      _.replaceFirst("/rest/", "/rest/admin/")
+  /**
+   * TODO
+   * @return
+   */
+  def serviceAdminURLAsUri: Option[Uri] = {
+
+    serviceurl.map {
+      url => PropertyConversions.ToUri(
+        url.replaceFirst("/rest/services/", "/rest/admin/services/")
+      )
     }
   }
 }

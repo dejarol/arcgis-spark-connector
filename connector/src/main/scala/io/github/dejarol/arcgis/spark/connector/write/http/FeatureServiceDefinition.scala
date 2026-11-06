@@ -1,14 +1,12 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.core.models.FeatureLayerDefinition
 
-case class FeatureLayerDefinition(
-                                 id: Int,
-                                 name: String,
-                                 geometryType: EsriGeometryType,
-                                 fields: Seq[FeatureLayerField]
-                                 )
-
+/**
+ * TODO
+ *
+ * @param layers
+ */
 case class FeatureServiceDefinition(
                                    layers: Seq[FeatureLayerDefinition]
                                    )

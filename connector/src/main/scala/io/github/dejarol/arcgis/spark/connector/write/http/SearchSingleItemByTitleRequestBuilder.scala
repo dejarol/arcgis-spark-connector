@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
-import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder}
+import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsFactory, SttpEitherThrowableOrValueBuilder}
 import sttp.model.Uri
 
 /** TODO
@@ -29,7 +29,7 @@ case class SearchSingleItemByTitleRequestBuilder(
           )
         )
     ).response(
-      ResponseAsSuppliers.eitherThrowableOr[SearchResponse]().get()
+      ResponseAsFactory.eitherThrowableOr[SearchResponse]().get()
     )
   }
 }

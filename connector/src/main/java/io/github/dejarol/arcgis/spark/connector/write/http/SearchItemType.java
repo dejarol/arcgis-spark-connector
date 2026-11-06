@@ -9,7 +9,8 @@ import org.jetbrains.annotations.Contract;
 public enum SearchItemType
         implements EnumWithAPIName {
 
-    FEATURE_SERVICE("Feature Service");
+    FEATURE_SERVICE("Feature Service"),
+    FEATURE_LAYER("Feature Layer");
 
     private final String name;
 

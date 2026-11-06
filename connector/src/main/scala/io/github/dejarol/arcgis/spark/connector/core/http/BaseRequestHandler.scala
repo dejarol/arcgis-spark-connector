@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.core.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.auth.{GenerateTokenParameters, GenerateTokenRequestBuilder}
 import io.github.dejarol.arcgis.spark.connector.core.http.item.GetFeatureLayerDefinitionRequestBuilder
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriGeometryType, FeatureLayerField}
+import io.github.dejarol.arcgis.spark.connector.core.models.FeatureLayerDefinition
 import sttp.client4.SyncBackend
 import sttp.model.Uri
 
@@ -58,37 +58,25 @@ class BaseRequestHandler(protected val backend: SyncBackend) {
    *
    * When `outFields` is set, only fields whose names match (case-insensitive) are returned.
    *
-   * @param layerUri  URI of the feature layer
-   * @param outFields optional output field names used to filter the layer definition
-   * @param token     optional ArcGIS authentication token
+   * @param layerUri URI of the feature layer
+   * @param token    optional ArcGIS authentication token
    * @return the (possibly filtered) layer fields and the layer geometry type
    * @since 0.1.0
    */
-  final def getFeatureLayerFieldsAndGeometry(
-                                              layerUri: Uri,
-                                              outFields: Option[Seq[String]],
-                                              token: Option[String]
-                                            ): (Seq[FeatureLayerField], EsriGeometryType) = {
+  final def getFeatureLayerDefinition(
+                                       layerUri: Uri,
+                                       token: Option[String],
+                                       outFields: Option[Seq[String]]
+                                     ): FeatureLayerDefinition = {
 
     // [1.1] Retrieve the whole layer definition
-    val featureLayerDefinition = unsafelySend(
+    val definition = unsafelySend(
       GetFeatureLayerDefinitionRequestBuilder(layerUri, token)
     )
 
-    // [1.2] Filter the layer fields, if outFields is specified
-    val allFeatureLayerFields = featureLayerDefinition.fields
-    val maybeFilteredFeatureLayerFields = outFields.map {
-      fields => allFeatureLayerFields.filter {
-        field => fields.exists {
-          _.equalsIgnoreCase(field.name)
-        }
-      }
-    }.getOrElse(allFeatureLayerFields)
-
-    // [1.3] Return the filtered layer fields
-    (
-      maybeFilteredFeatureLayerFields,
-      featureLayerDefinition.geometryType
-    )
+    // [1.2] If defined, limit the definition to desired fields
+    outFields.map {
+      definition.onlyWithFields
+    }.getOrElse(definition)
   }
 }

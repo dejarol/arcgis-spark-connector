@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.read.http
 
-import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsSuppliers, SttpEitherThrowableOrValueBuilder}
+import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsFactory, SttpEitherThrowableOrValueBuilder}
 import sttp.client4.multipart
 import sttp.model.Uri
 
@@ -32,7 +32,7 @@ case class ReturnCountOnlyRequestBuilder(
       multipart("f", "json"),
       queryParams.parts(): _*
     ).response(
-      ResponseAsSuppliers.eitherThrowableOr[ReturnCountOnlyResponse]().get()
+      ResponseAsFactory.eitherThrowableOr[ReturnCountOnlyResponse]().get()
     )
   }
 }
