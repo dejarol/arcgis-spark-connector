@@ -74,6 +74,26 @@ class ReadRequestHandlerIntegrationSpec
 
   describe(anInstanceOf[ReadRequestHandler]) {
     describe(SHOULD) {
+      describe("get feature layer fields and geometry") {
+        it("when outFields is not set") {
+
+          val definition = handler.getFeatureLayerDefinition(polygonLayerUri, None, None)
+
+          definition.getFields() shouldNot be (empty)
+          definition.getGeoemtryType() shouldEqual EsriGeometryType.POLYGON
+        }
+
+        it("when outFields is set") {
+
+          val outFields = Seq("geoid", "name")
+          val definition = handler.getFeatureLayerDefinition(polygonLayerUri, None, Some(outFields))
+
+          definition.getFields() should have size outFields.size
+          definition.getFields().map(_.name.toLowerCase) should contain theSameElementsInOrderAs outFields
+          definition.getGeoemtryType() shouldEqual EsriGeometryType.POLYGON
+        }
+      }
+
       describe("query a feature layer using post method") {
         it("applying a where condition, without returning the geometry") {
 

@@ -29,7 +29,7 @@ class ArcgisDataWriterFactory(
       InternalRowToArcgisFeatureDecoderImpl.build(
         schema,
         SchemaUtils.GEOMETRY_COLUMN_NAME,
-        featureLayerDefinition.fields, featureLayerDefinition.geometryType
+        featureLayerDefinition.getFields(), featureLayerDefinition.getGeoemtryType()
       )
     )
   }

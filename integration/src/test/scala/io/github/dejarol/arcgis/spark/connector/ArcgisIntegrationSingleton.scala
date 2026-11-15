@@ -30,12 +30,14 @@ object ArcgisIntegrationSingleton
   /** TODO
    * @return
    */
-  def token(): String = {
+  def token(
+             duration: Duration = Duration.ofMinutes(10)
+           ): String = {
 
     TOKEN match {
       case Some(value) => value
       case None =>
-        val tokenValue = obtainToken()
+        val tokenValue = obtainToken(duration)
         TOKEN = Some(tokenValue)
         tokenValue
     }
@@ -44,7 +46,7 @@ object ArcgisIntegrationSingleton
   /** TODO
    * @return
    */
-  private def obtainToken(): String = {
+  private def obtainToken(duration: Duration): String = {
 
     new BaseRequestHandler(
       DefaultSyncBackendFactory.buildBackend()
@@ -54,7 +56,7 @@ object ArcgisIntegrationSingleton
         username(),
         password(),
         "http://localhost",
-        Duration.ofMinutes(60)
+        duration
       )
     )
   }

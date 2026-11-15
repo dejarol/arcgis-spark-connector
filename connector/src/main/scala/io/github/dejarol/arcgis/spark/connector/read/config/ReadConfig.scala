@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.read.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config._
-import io.github.dejarol.arcgis.spark.connector.core.models.FeatureLayerDefinition
+import io.github.dejarol.arcgis.spark.connector.core.models.DefinesFieldsAndGeometry
 import io.github.dejarol.arcgis.spark.connector.core.utils.Strings
 import io.github.dejarol.arcgis.spark.connector.read.http.{QueryLayerParameters, QueryLayerResponse, ReadRequestHandler}
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
@@ -195,7 +195,7 @@ case class ReadConfig(override protected val properties: CaseInsensitiveMap[Stri
    * @return the layer fields (filtered by `outFields` when set) and geometry type
    * @since 0.1.0
    */
-  def getFeatureLayerDefinition: FeatureLayerDefinition = {
+  def getFeatureLayerDefinition: DefinesFieldsAndGeometry = {
 
     // [1.1] Get the feature layer definition
     withRequestHandlerDo {

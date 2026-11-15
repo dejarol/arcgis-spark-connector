@@ -1,6 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.{EitherReq, PReqType, ResponseAsFactory, SttpEitherThrowableOrValueBuilder}
+import io.github.dejarol.arcgis.spark.connector.core.models.SearchItemType
 import sttp.model.Uri
 
 /** TODO

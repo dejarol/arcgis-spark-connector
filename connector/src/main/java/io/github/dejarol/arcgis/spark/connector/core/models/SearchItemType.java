@@ -1,4 +1,4 @@
-package io.github.dejarol.arcgis.spark.connector.write.http;
+package io.github.dejarol.arcgis.spark.connector.core.models;
 
 import io.github.dejarol.arcgis.spark.connector.core.EnumWithAPIName;
 import org.jetbrains.annotations.Contract;

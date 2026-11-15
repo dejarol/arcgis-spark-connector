@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.core.http.item
 
 import io.github.dejarol.arcgis.spark.connector.core.http._
 import io.github.dejarol.arcgis.spark.connector.core.json.Customizations
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType, FeatureLayerDefinition}
+import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType, FeatureLayerDefinition, SearchItemType}
 import sttp.model.Uri
 
 /**
@@ -12,9 +12,9 @@ import sttp.model.Uri
  * @param token             ArcGIS authentication token (required only for protected content)
  */
 case class GetFeatureLayerDefinitionRequestBuilder(
-                                                    private val featureLayerUri: Uri,
-                                                    private val token: Option[String]
-                                                  )
+                                                       private val featureLayerUri: Uri,
+                                                       private val token: Option[String]
+                                                     )
   extends SttpEitherThrowableOrValueBuilder[FeatureLayerDefinition] {
 
   override def build(initial: PReqType): EitherReq[Throwable, FeatureLayerDefinition] = {
@@ -31,7 +31,8 @@ case class GetFeatureLayerDefinitionRequestBuilder(
     ).response(
       ResponseAsFactory.eitherThrowableOr[FeatureLayerDefinition](
         Customizations.serializerForEnumWithAPIName[EsriGeometryType](),
-        Customizations.serializerForEnumWithAPIName[EsriFieldType]()
+        Customizations.serializerForEnumWithAPIName[EsriFieldType](),
+        Customizations.serializerForEnumWithAPIName[SearchItemType]()
       ).get()
     )
   }

@@ -17,8 +17,6 @@ class GetFeatureLayerDefinitionRequestBuilderIntegrationSpec
             )
           )
 
-          body.id shouldBe 0
-          body.name.toLowerCase shouldBe "state"
           body.geometryType shouldBe EsriGeometryType.POLYGON
           body.fields shouldNot be (empty)
         }

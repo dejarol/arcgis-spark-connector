@@ -1,7 +1,8 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.BaseRequestHandler
-import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, FeatureLayerDefinition}
+import io.github.dejarol.arcgis.spark.connector.core.http.item.GetFeatureLayerDefinitionRequestBuilder
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, FeatureLayerDefinition, SearchItemType}
 import sttp.client4.SyncBackend
 import sttp.model.Uri
 
@@ -57,11 +58,13 @@ case class WriteRequestHandler(
    * @return
    */
   def getFeatureLayerDefinition(
-                               layerURI: Uri
+                                 layerURI: Uri
                                ): FeatureLayerDefinition = {
 
-    super.getFeatureLayerDefinition(
-      layerURI, Some(token), None
+    unsafelySend(
+      GetFeatureLayerDefinitionRequestBuilder(
+        layerURI, Some(token)
+      )
     )
   }
 

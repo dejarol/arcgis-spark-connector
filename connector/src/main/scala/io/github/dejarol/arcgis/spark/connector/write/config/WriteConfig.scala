@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config.{IOConfig, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, FeatureLayerDefinition}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, DefinesFieldsAndGeometry}
 import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
@@ -76,7 +76,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   /** TODO
    * @return
    */
-  def getFeatureLayerDefinition: FeatureLayerDefinition = {
+  def getFeatureLayerDefinition: DefinesFieldsAndGeometry = {
 
     withRequestHandlerDo {
       _.getFeatureLayerDefinition(layerUri)

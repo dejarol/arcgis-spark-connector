@@ -1,6 +1,8 @@
 package io.github.dejarol.arcgis.spark.connector.read.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.BaseRequestHandler
+import io.github.dejarol.arcgis.spark.connector.core.http.item.GetFeatureLayerDefinitionRequestBuilder
+import io.github.dejarol.arcgis.spark.connector.core.models.FeatureLayerDefinition
 import sttp.client4.SyncBackend
 import sttp.model.Uri
 
@@ -57,5 +59,34 @@ case class ReadRequestHandler(override protected val backend: SyncBackend)
         )
       )
     )
+  }
+
+  /**
+   * Fetches the feature layer's fields and geometry type.
+   *
+   * When `outFields` is set, only fields whose names match (case-insensitive) are returned.
+   *
+   * @param layerUri URI of the feature layer
+   * @param token    optional ArcGIS authentication token
+   * @return the (possibly filtered) layer fields and the layer geometry type
+   * @since 0.4.0
+   */
+  final def getFeatureLayerDefinition(
+                                       layerUri: Uri,
+                                       token: Option[String],
+                                       outFields: Option[Seq[String]]
+                                     ): FeatureLayerDefinition = {
+
+    // [1.1] Retrieve the whole layer definition
+    val definition = unsafelySend(
+      GetFeatureLayerDefinitionRequestBuilder(
+        layerUri, token
+      )
+    )
+
+    // [1.2] If defined, limit the definition to desired fields
+    outFields.map {
+      definition.onlyWithFields
+    }.getOrElse(definition)
   }
 }

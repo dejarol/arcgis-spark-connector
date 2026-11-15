@@ -1,5 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
+import io.github.dejarol.arcgis.spark.connector.core.models.SearchItemType
 import io.github.dejarol.arcgis.spark.connector.core.utils.Strings
 
 object SearchFilterSuppliers {

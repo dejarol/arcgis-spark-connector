@@ -1,9 +1,11 @@
 package io.github.dejarol.arcgis.spark.connector.write.http
 
 import io.github.dejarol.arcgis.spark.connector.core.http.DefaultSyncBackendFactory
-import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType, FeatureLayerDefinition, FeatureLayerField, SpatialReference}
+import io.github.dejarol.arcgis.spark.connector.core.models.{EsriFieldType, EsriGeometryType, FeatureLayerDefinition, FeatureLayerField, SearchItemType, SpatialReference}
 import io.github.dejarol.arcgis.spark.connector.{ArcgisIntegrationSingleton, ArcgisIntegrationSpec}
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach}
+
+import java.time.Duration
 
 class WriteRequestHandlerIntegrationSpec
   extends ArcgisIntegrationSpec
@@ -15,7 +17,7 @@ class WriteRequestHandlerIntegrationSpec
   private lazy val handler = WriteRequestHandler(
     DefaultSyncBackendFactory.buildBackend(),
     ArcgisIntegrationSingleton.rootURI(),
-    ArcgisIntegrationSingleton.token()
+    ArcgisIntegrationSingleton.token(Duration.ofMinutes(2)) // TODO: remove duration
   )
 
   /**
@@ -65,7 +67,7 @@ class WriteRequestHandlerIntegrationSpec
           handler.featureServiceExists(serviceName) shouldBe false
           val createResponse = handler.createFeatureService(
             username, CreateFeatureServiceParameters(
-              serviceName, 500, Seq(FeatureServiceQueryFormat.JSON),
+              serviceName, 1000, Seq(FeatureServiceQueryFormat.JSON),
               Seq(
                 FeatureServiceCapability.CREATE,
                 FeatureServiceCapability.DELETE,
@@ -90,17 +92,18 @@ class WriteRequestHandlerIntegrationSpec
                 FeatureLayerDefinition(
                   layerId, layerName, geometryType, SearchItemType.FEATURE_LAYER, 1000,
                   Seq(
-                    FeatureLayerField("ObjectID", EsriFieldType.OID),
+                    FeatureLayerField("OBJECTID", EsriFieldType.OID),
                     FeatureLayerField("name", EsriFieldType.STRING),
                     FeatureLayerField("value", EsriFieldType.INTEGER)
                   ),
-                  "ObjectID"
+                  "OBJECTID",
+                  //UniqueFieldDefinition("OBJECTID", isSystemMaintained = true)
                 )
               )
             )
           )
 
-          addDefinitionResponse.success shouldBe true
+          addDefinitionResponse.succeeded() shouldBe true
 
           // Step 3: get definition and assert the result
           val layerURI = createResponse.serviceURLAsUri.get.addPath(String.valueOf(layerId))

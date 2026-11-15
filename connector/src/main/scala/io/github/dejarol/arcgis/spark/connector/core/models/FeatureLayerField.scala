@@ -9,5 +9,25 @@ package io.github.dejarol.arcgis.spark.connector.core.models
  */
 case class FeatureLayerField(
                               name: String,
-                              `type`: EsriFieldType
+                              `type`: EsriFieldType,
+                              alias: Option[String]
                             )
+
+object FeatureLayerField {
+
+  /**
+   * TODO
+   * @param name
+   * @param `type`
+   * @return
+   */
+  def apply(
+           name: String,
+           `type`: EsriFieldType
+           ): FeatureLayerField = {
+
+    FeatureLayerField(
+      name, `type`, Some(name)
+    )
+  }
+}

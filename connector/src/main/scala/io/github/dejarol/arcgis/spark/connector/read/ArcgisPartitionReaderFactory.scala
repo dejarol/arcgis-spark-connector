@@ -46,14 +46,14 @@ class ArcgisPartitionReaderFactory(private val readConfig: ReadConfig)
 
     val featureLayerDefinition = readConfig.getFeatureLayerDefinition
     val maybeGeometry: Option[EsriGeometryType] = if (readConfig.shouldReturnGeometry) {
-      Some(featureLayerDefinition.geometryType)
+      Some(featureLayerDefinition.getGeoemtryType())
     } else None
 
     new ArcgisPartitionReader(
       readConfig,
       partition,
       new ArcgisFeatureToInternalRowEncoderImpl(
-        featureLayerDefinition.fields, maybeGeometry
+        featureLayerDefinition.getFields(), maybeGeometry
       )
     )
   }
