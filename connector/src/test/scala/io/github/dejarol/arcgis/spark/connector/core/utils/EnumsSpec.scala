@@ -57,11 +57,11 @@ class EnumsSpec
 
       it("return an enum constant whose name matches ignoring case or throw if none match") {
 
-        Enums.unsafeValueOfEnum[EsriGeometryType]("polygon") shouldBe EsriGeometryType.POLYGON
-        Enums.unsafeValueOfEnum[EsriGeometryType]("POINT") shouldBe EsriGeometryType.POINT
+        Enums.caseInsensitiveUnsafeValueOfEnum[EsriGeometryType]("polygon") shouldBe EsriGeometryType.POLYGON
+        Enums.caseInsensitiveUnsafeValueOfEnum[EsriGeometryType]("POINT") shouldBe EsriGeometryType.POINT
 
         a [NoSuchElementException] shouldBe thrownBy {
-          Enums.unsafeValueOfEnum[EsriGeometryType]("unknown")
+          Enums.caseInsensitiveUnsafeValueOfEnum[EsriGeometryType]("unknown")
         }
       }
     }

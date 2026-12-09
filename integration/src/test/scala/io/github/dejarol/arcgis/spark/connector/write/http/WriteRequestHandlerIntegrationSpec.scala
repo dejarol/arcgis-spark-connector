@@ -96,8 +96,7 @@ class WriteRequestHandlerIntegrationSpec
                     FeatureLayerField("name", EsriFieldType.STRING),
                     FeatureLayerField("value", EsriFieldType.INTEGER)
                   ),
-                  "OBJECTID",
-                  //UniqueFieldDefinition("OBJECTID", isSystemMaintained = true)
+                  "OBJECTID"
                 )
               )
             )

@@ -17,6 +17,17 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 
   private lazy val token: String = generateToken()
 
+  /** TODO
+   * @return
+   */
+  def generateToken(): String = {
+
+    maybeRequestToken match {
+      case Some(value) => value
+      case None => throw new RuntimeException("TODO") // TODO: custom exception
+    }
+  }
+
   /**
    * TODO
    * @return
@@ -28,17 +39,6 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
       PropertyConversions.ToInteger,
       BATCH_SIZE_DEFAULT
     )
-  }
-
-  /** TODO
-   * @return
-   */
-  def generateToken(): String = {
-
-    maybeRequestToken match {
-      case Some(value) => value
-      case None => throw new RuntimeException("TODO") // TODO: custom exception
-    }
   }
 
   /** TODO

@@ -1,6 +1,9 @@
 package io.github.dejarol.arcgis.spark.connector.core.config
 
+import io.github.dejarol.arcgis.spark.connector.core.utils.Enums
 import sttp.model.Uri
+
+import scala.reflect.ClassTag
 
 /**
  * Built-in conversions from raw configuration strings to typed values.
@@ -131,4 +134,20 @@ object PropertyConversions {
    * @since 0.1.0
    */
   def toListOfInt: PropertyConversion[Seq[Int]] = new ToListOf[Int](_.trim.toInt, "integer")
+
+  /**
+   * TODO
+   * @tparam E
+   * @return
+   */
+  def toListOfEnumValues[E <: Enum[E]: ClassTag](): PropertyConversion[Seq[E]] = {
+
+    val enumClassName = implicitly[ClassTag[E]].runtimeClass.getName
+    val enumValuesList = Enums.enumConstantsOf[E].map(_.name()).mkString(", ")
+
+    new ToListOf[E](
+      s => Enums.caseInsensitiveUnsafeValueOfEnum[E](s.trim),
+      f"$enumClassName. Possible values [$enumValuesList]"
+    )
+  }
 }

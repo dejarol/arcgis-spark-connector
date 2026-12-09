@@ -16,7 +16,7 @@ object Enums {
    * @return the enum constants of `E`
    * @since 0.1.0
    */
-  private def enumConstantsOf[E <: Enum[E] : ClassTag]: Array[E] = {
+  def enumConstantsOf[E <: Enum[E] : ClassTag]: Array[E] = {
 
     implicitly[ClassTag[E]]
       .runtimeClass.asInstanceOf[Class[E]]
@@ -105,7 +105,7 @@ object Enums {
    * @throws java.util.NoSuchElementException if no constant matches `v` ignoring case
    * @since 0.1.0
    */
-  def unsafeValueOfEnum[E <: Enum[E] : ClassTag](v: String): E = {
+  def caseInsensitiveUnsafeValueOfEnum[E <: Enum[E] : ClassTag](v: String): E = {
 
     valueOrThrow(
       v, caseInsensitiveSafeValueOfEnum[E](v)
@@ -126,7 +126,8 @@ object Enums {
 
     maybe.getOrElse {
       throw new NoSuchElementException(
-        s"No constant of ${implicitly[ClassTag[E]].runtimeClass.getName} matches value '$v'"
+        s"No constant of ${implicitly[ClassTag[E]].runtimeClass.getName} matches value '$v'. " +
+          s"Allowed values: ${enumConstantsOf[E].mkString("," )}"
       )
     }
   }
