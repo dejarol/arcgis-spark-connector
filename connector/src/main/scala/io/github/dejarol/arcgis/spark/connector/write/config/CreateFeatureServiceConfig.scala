@@ -1,6 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.config.{BaseConfig, PropertyConversions}
+import io.github.dejarol.arcgis.spark.connector.core.models.SpatialReference
 import io.github.dejarol.arcgis.spark.connector.write.http.{FeatureServiceCapability, FeatureServiceQueryFormat}
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 
@@ -50,6 +51,42 @@ case class CreateFeatureServiceConfig(override protected val properties: CaseIns
       CAPABILITIES_DEFAULT
     )
   }
+
+  /**
+   * TODO
+   * @return
+   */
+  def wkid: Option[Int] = {
+
+    getAs(
+      WKID_KEY,
+      PropertyConversions.ToInteger
+    )
+  }
+
+  /**
+   * TODO
+   * @return
+   */
+  def latestWKID: Option[Int] = {
+
+    getAs(
+      LATEST_WKID_KEY,
+      PropertyConversions.ToInteger
+    )
+  }
+
+  /**
+   * TODO
+   * @return
+   */
+  def spatialReference: Option[SpatialReference] = {
+
+    (wkid, latestWKID) match {
+      case (None, None) => None
+      case _ => Some(SpatialReference(wkid, latestWKID))
+    }
+  }
 }
 
 object CreateFeatureServiceConfig {
@@ -68,4 +105,7 @@ object CreateFeatureServiceConfig {
     FeatureServiceCapability.QUERY,
     FeatureServiceCapability.EDITING
   )
+
+  final val WKID_KEY = "wkid"
+  final val LATEST_WKID_KEY = "latestWkid"
 }

@@ -16,7 +16,7 @@ case class CreateFeatureServiceParameters private(
                                                    maxRecordCount: Int,
                                                    supportedQueryFormats: String,
                                                    capabilities: String,
-                                                   spatialReference: SpatialReference
+                                                   spatialReference: Option[SpatialReference]
                                                  )
 
 object CreateFeatureServiceParameters {
@@ -30,13 +30,13 @@ object CreateFeatureServiceParameters {
    * @param sr
    * @return
    */
-  def apply(
-             name: String,
-             maxRecordCount: Int,
-             supportedQueryFormats: Seq[FeatureServiceQueryFormat],
-             capabilities: Seq[FeatureServiceCapability],
-             sr: SpatialReference
-           ): CreateFeatureServiceParameters = {
+  def create(
+              name: String,
+              maxRecordCount: Int,
+              supportedQueryFormats: Seq[FeatureServiceQueryFormat],
+              capabilities: Seq[FeatureServiceCapability],
+              sr: Option[SpatialReference]
+            ): CreateFeatureServiceParameters = {
 
     CreateFeatureServiceParameters(
       name,

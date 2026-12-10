@@ -50,10 +50,10 @@ class WriteRequestHandlerIntegrationSpec
 
           // Second assertion: create the service and assert its existence
           val response = handler.createFeatureService(
-            username, CreateFeatureServiceParameters(
+            username, CreateFeatureServiceParameters.create(
               serviceName, 1000, Seq(FeatureServiceQueryFormat.JSON),
               Seq(FeatureServiceCapability.CREATE, FeatureServiceCapability.DELETE),
-              SpatialReference.withWKID(4326)
+              Some(SpatialReference.withWKID(4326))
             )
           )
 
@@ -66,7 +66,7 @@ class WriteRequestHandlerIntegrationSpec
           // Step 1: create an empty service
           handler.featureServiceExists(serviceName) shouldBe false
           val createResponse = handler.createFeatureService(
-            username, CreateFeatureServiceParameters(
+            username, CreateFeatureServiceParameters.create(
               serviceName, 1000, Seq(FeatureServiceQueryFormat.JSON),
               Seq(
                 FeatureServiceCapability.CREATE,
@@ -75,7 +75,7 @@ class WriteRequestHandlerIntegrationSpec
                 FeatureServiceCapability.QUERY,
                 FeatureServiceCapability.UPDATE
               ),
-              SpatialReference.withWKID(4326)
+              Some(SpatialReference.withWKID(4326))
             )
           )
 

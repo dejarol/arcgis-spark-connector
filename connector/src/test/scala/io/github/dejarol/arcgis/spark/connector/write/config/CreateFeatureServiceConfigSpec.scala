@@ -2,9 +2,11 @@ package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.ConfigSpec
 import io.github.dejarol.arcgis.spark.connector.write.http.{FeatureServiceCapability, FeatureServiceQueryFormat}
+import org.scalatest.OptionValues
 
 class CreateFeatureServiceConfigSpec
-  extends ConfigSpec {
+  extends ConfigSpec
+    with OptionValues {
 
   import CreateFeatureServiceConfig._
 
@@ -41,6 +43,51 @@ class CreateFeatureServiceConfigSpec
             FeatureServiceCapability.CREATE,
             FeatureServiceCapability.UPDATE
           )
+        }
+
+        it("wkid") {
+
+          emptyConfig.wkid shouldBe empty
+          CreateFeatureServiceConfig(
+            createSingletonCIMap(WKID_KEY, "4326")
+          ).wkid.value shouldBe 4326
+        }
+
+        it("latestWKID") {
+
+          emptyConfig.latestWKID shouldBe empty
+          CreateFeatureServiceConfig(
+            createSingletonCIMap(LATEST_WKID_KEY, "4326")
+          ).latestWKID.value shouldBe 4326
+        }
+
+        it("spatial reference") {
+
+          // Case 1: neither wkid nor latestWKID is defined: no spatial reference should be retrieved
+          emptyConfig.spatialReference shouldBe empty
+
+          // Case 2: only wkid
+          CreateFeatureServiceConfig(
+            createSingletonCIMap(WKID_KEY, "4326")
+          ).spatialReference shouldBe defined
+
+          // Case 3: only latestWkid
+          CreateFeatureServiceConfig(
+            createSingletonCIMap(LATEST_WKID_KEY, "4326")
+          ).spatialReference shouldBe defined
+
+          // Case 4: both are defined
+          val sr = CreateFeatureServiceConfig(
+            createCIMap(
+              Map(
+                WKID_KEY -> "4326",
+                LATEST_WKID_KEY -> "10300"
+              )
+            )
+          ).spatialReference
+
+          sr.value.wkid.value shouldBe 4326
+          sr.value.latestWkid.value shouldBe 10300
         }
       }
     }
