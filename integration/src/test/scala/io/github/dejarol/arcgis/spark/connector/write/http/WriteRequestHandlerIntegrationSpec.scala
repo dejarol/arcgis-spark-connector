@@ -12,7 +12,7 @@ class WriteRequestHandlerIntegrationSpec
     with BeforeAndAfterAll
       with BeforeAndAfterEach {
 
-  private lazy val serviceName = "writeRequestHandlerSpec"
+  private lazy val serviceName = this.getClass.getSimpleName
   private lazy val username = ArcgisIntegrationSingleton.username()
   private lazy val handler = WriteRequestHandler(
     DefaultSyncBackendFactory.buildBackend(),

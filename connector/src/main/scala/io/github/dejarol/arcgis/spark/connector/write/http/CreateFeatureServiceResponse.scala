@@ -9,7 +9,6 @@ import sttp.model.Uri
  * @param itemId
  * @param encodedServiceURL
  * @param serviceurl
- * @param error
  */
 case class CreateFeatureServiceResponse(
                                          success: Boolean,

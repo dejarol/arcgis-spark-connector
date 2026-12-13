@@ -96,8 +96,29 @@ case class WriteRequestHandler(
                 ): DeleteItemResponse = {
 
     unsafelySend(
-      DeleteItemRequestBuilder(rootURI, username, token, itemID)
+      DeleteItemRequestBuilder(
+        rootURI, username, token, itemID
+      )
     )
+  }
+
+  /**
+   * TODO
+   * @param username
+   * @param createParameters
+   * @param serviceDefinition
+   * @return
+   */
+  def createFeatureServiceWithDefinition(
+                                          username: String,
+                                          createParameters: CreateFeatureServiceParameters,
+                                          serviceDefinition: FeatureServiceDefinition
+                                        ): Unit = {
+
+    val createServiceResponse = createFeatureService(username, createParameters)
+    val addDefinitionResponse = createServiceResponse.serviceAdminURLAsUri.map {
+      url => addDefinitionToService(url, serviceDefinition)
+    }
   }
 
   /** TODO

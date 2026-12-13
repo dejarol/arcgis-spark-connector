@@ -6,6 +6,12 @@ import io.github.dejarol.arcgis.spark.connector.core.models.ArcgisFeature
 import sttp.client4.multipart
 import sttp.model.Uri
 
+/**
+ * TODO
+ * @param layerUri
+ * @param token
+ * @param features
+ */
 case class AddFeaturesRequestBuilder(
                                        private val layerUri: Uri,
                                        private val token: String,

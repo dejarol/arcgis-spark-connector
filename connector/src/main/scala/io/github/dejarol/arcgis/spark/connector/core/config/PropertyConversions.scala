@@ -67,6 +67,7 @@ object PropertyConversions {
    *
    * @param internal            conversion applied to each comma-separated token
    * @param internalDescription description of the element type used in error messages
+   * @tparam T type of the converted elements
    * @since 0.1.0
    */
   private class ToListOf[T](
@@ -136,9 +137,13 @@ object PropertyConversions {
   def toListOfInt: PropertyConversion[Seq[Int]] = new ToListOf[Int](_.trim.toInt, "integer")
 
   /**
-   * TODO
-   * @tparam E
-   * @return
+   * Returns a conversion from comma-separated names to Java enum constants.
+   *
+   * Surrounding whitespace is trimmed and names are matched case-insensitively.
+   *
+   * @tparam E Java enum type whose constants are matched
+   * @return a conversion to a sequence of constants in input order
+   * @since 0.4.0
    */
   def toListOfEnumValues[E <: Enum[E]: ClassTag](): PropertyConversion[Seq[E]] = {
 

@@ -25,8 +25,11 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    */
   def safeRootURI: Option[Uri] = getAs[Uri](ROOT_URL, PropertyConversions.ToUri)
 
-  /** TODO
-   * @return
+  /**
+   * Returns the required ArcGIS root URI used for token generation.
+   *
+   * @return the parsed root URI
+   * @since 0.4.0
    */
   def rootURI: Uri = unsafelyGetAs[Uri](ROOT_URL, PropertyConversions.ToUri)
 
@@ -38,8 +41,11 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    */
   def safeUsername: Option[String] = get(USERNAME)
 
-  /** TODO
-   * @return
+  /**
+   * Returns the required account user name.
+   *
+   * @return the configured user name
+   * @since 0.4.0
    */
   def username: String = unsafelyGet(USERNAME)
 
@@ -51,15 +57,18 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
    */
   def safePassword: Option[String] = get(PASSWORD)
 
-  /** TODO
-   * @return
+  /**
+   * Returns the required account password.
+   *
+   * @return the configured password
+   * @since 0.4.0
    */
   def password: String = unsafelyGet(PASSWORD)
 
   /**
-   * Returns the HTTP referer sent with the generate-token request, if set.
+   * Returns the HTTP referer sent with the generate-token request.
    *
-   * @return the referer, or `None` if unset
+   * @return the configured referer, or `https://localhost` when unset
    * @since 0.2.0
    */
   def referer: String = getOrElse(REFERER, DEFAULT_REFERER)
@@ -80,9 +89,10 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
   }
 
   /**
-   * Builds generate-token parameters when username, password, and referer are all set.
+   * Builds generate-token parameters when both username and password are configured.
    *
-   * @return the parameters, or `None` if any required credential is missing
+   * @return the parameters with the configured or default referer and lifetime,
+   *         or `None` if either credential is missing
    * @since 0.2.0
    */
   def safeGenerateTokenParameters: Option[GenerateTokenParameters] = {
@@ -95,8 +105,11 @@ case class AuthConfig(override protected val properties: CaseInsensitiveMap[Stri
     )
   }
 
-  /** TODO
-   * @return
+  /**
+   * Builds generate-token parameters from the required username and password.
+   *
+   * @return the parameters with the configured or default referer and lifetime
+   * @since 0.4.0
    */
   def generateTokenParameters: GenerateTokenParameters = {
 
@@ -137,7 +150,9 @@ object AuthConfig {
   final val REFERER = "referer"
 
   /**
-   * TODO
+   * HTTP referer used when none is configured.
+   *
+   * @since 0.4.0
    */
   final val DEFAULT_REFERER = "https://localhost"
 
@@ -149,7 +164,9 @@ object AuthConfig {
   final val TOKEN_EXPIRATION_MINUTES = "tokenExpirationMinutes"
 
   /**
+   * Token lifetime in minutes used when none is configured.
    *
+   * @since 0.4.0
    */
   final val DEFAULT_TOKEN_EXPIRATION_MINUTES = 60
 }

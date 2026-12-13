@@ -15,9 +15,11 @@ case class SpatialReference(
 object SpatialReference {
 
   /**
-   * TODO
-   * @param wkid
-   * @return
+   * Builds a spatial reference from a single well-known ID.
+   *
+   * @param wkid well-known ID of the spatial reference
+   * @return a spatial reference with `wkid` set and `latestWkid` unset
+   * @since 0.4.0
    */
   def withWKID(wkid: Int): SpatialReference = {
 
