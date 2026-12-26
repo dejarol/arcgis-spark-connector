@@ -6,8 +6,13 @@ import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, Feat
 import sttp.client4.SyncBackend
 import sttp.model.Uri
 
-/** TODO
+/**
+ * Sends write-related HTTP requests against ArcGIS feature services and layers.
+ *
  * @param backend STTP backend used to send requests
+ * @param rootURI ArcGIS portal root URI used to search, create, and delete items
+ * @param token   ArcGIS authentication token sent with each request
+ * @since 0.4.0
  */
 case class WriteRequestHandler(
                                 override protected val backend: SyncBackend,
@@ -17,9 +22,11 @@ case class WriteRequestHandler(
   extends BaseRequestHandler(backend) {
 
   /**
-   * TODO
-   * @param title
-   * @return
+   * Searches for a feature service whose title matches the given name.
+   *
+   * @param title feature service title to look up
+   * @return the first matching search result, or `None` if none was found
+   * @since 0.4.0
    */
   def maybeFeatureServiceWithTitle(title: String): Option[SearchResponseResult] = {
 
@@ -30,16 +37,22 @@ case class WriteRequestHandler(
     ).results.headOption
   }
 
-  /** TODO
-   * @param title
-   * @return
+  /**
+   * Checks whether a feature service with the given title already exists.
+   *
+   * @param title feature service title to look up
+   * @return `true` if a matching feature service was found
+   * @since 0.4.0
    */
   def featureServiceExists(title: String): Boolean = maybeFeatureServiceWithTitle(title).isDefined
 
-  /** TODO
-   * @param username
-   * @param createParameters
-   * @return
+  /**
+   * Creates a new ArcGIS feature service for the given user.
+   *
+   * @param username         portal user that owns the new service
+   * @param createParameters options used to create the feature service
+   * @return the create-service response
+   * @since 0.4.0
    */
   def createFeatureService(
                             username: String,
@@ -53,9 +66,12 @@ case class WriteRequestHandler(
     )
   }
 
-  /** TODO
-   * @param layerURI
-   * @return
+  /**
+   * Fetches the definition of a feature layer.
+   *
+   * @param layerURI URI of the feature layer
+   * @return the layer fields and geometry type
+   * @since 0.4.0
    */
   def getFeatureLayerDefinition(
                                  layerURI: Uri
@@ -68,10 +84,13 @@ case class WriteRequestHandler(
     )
   }
 
-  /** TODO
-   * @param serviceUri
-   * @param serviceDefinition
-   * @return
+  /**
+   * Adds a layer definition to an existing feature service.
+   *
+   * @param serviceUri        admin URI of the feature service
+   * @param serviceDefinition layers to add to the service
+   * @return the add-to-definition response
+   * @since 0.4.0
    */
   def addDefinitionToService(
                               serviceUri: Uri,
@@ -85,10 +104,13 @@ case class WriteRequestHandler(
     )
   }
 
-  /** TODO
-   * @param username
-   * @param itemID
-   * @return
+  /**
+   * Deletes a portal item owned by the given user.
+   *
+   * @param username portal user that owns the item
+   * @param itemID   identifier of the item to delete
+   * @return the delete-item response
+   * @since 0.4.0
    */
   def deleteItem(
                   username: String,
@@ -103,29 +125,33 @@ case class WriteRequestHandler(
   }
 
   /**
-   * TODO
-   * @param username
-   * @param createParameters
-   * @param serviceDefinition
-   * @return
+   * Creates a feature service and, when a service URL is returned, adds the given definition to it.
+   *
+   * @param username          portal user that owns the new service
+   * @param createParameters  options used to create the feature service
+   * @param serviceDefinition layers to add after the service is created
+   * @return the add-to-definition response, or `None` if the create response had no service URL
+   * @since 0.4.0
    */
   def createFeatureServiceWithDefinition(
                                           username: String,
                                           createParameters: CreateFeatureServiceParameters,
                                           serviceDefinition: FeatureServiceDefinition
-                                        ): Unit = {
+                                        ): Option[AddDefinitionToServiceResponse] = {
 
-    val createServiceResponse = createFeatureService(username, createParameters)
-    val addDefinitionResponse = createServiceResponse.serviceAdminURLAsUri.map {
-      url => addDefinitionToService(url, serviceDefinition)
+    createFeatureService(username, createParameters)
+      .serviceAdminURLAsUri.map {
+        url => addDefinitionToService(url, serviceDefinition)
     }
   }
 
-  /** TODO
-   * @param layerUri
-   * @param features
-   * @param token
-   * @return
+  /**
+   * Adds features to a feature layer.
+   *
+   * @param layerUri URI of the target feature layer
+   * @param features features to append to the layer
+   * @return the add-features response
+   * @since 0.4.0
    */
   def addFeatures(
                    layerUri: Uri,

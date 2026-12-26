@@ -3,13 +3,16 @@ package io.github.dejarol.arcgis.spark.connector.write.http
 import io.github.dejarol.arcgis.spark.connector.core.models.SpatialReference
 
 /**
- * TODO
+ * Parameters sent when creating an ArcGIS feature service.
  *
- * @param name
- * @param maxRecordCount
- * @param supportedQueryFormats
- * @param capabilities
- * @param spatialReference
+ * Construction is private; create instances via [[CreateFeatureServiceParameters.create]].
+ *
+ * @param name                  name of the feature service
+ * @param maxRecordCount        maximum number of records returned by a query
+ * @param supportedQueryFormats comma-separated query formats supported by the service
+ * @param capabilities          comma-separated capabilities enabled on the service
+ * @param spatialReference      optional spatial reference of the service
+ * @since 0.4.0
  */
 case class CreateFeatureServiceParameters private(
                                                    name: String,
@@ -22,13 +25,15 @@ case class CreateFeatureServiceParameters private(
 object CreateFeatureServiceParameters {
 
   /**
-   * TODO
-   * @param name
-   * @param maxRecordCount
-   * @param supportedQueryFormats
-   * @param capabilities
-   * @param sr
-   * @return
+   * Builds create-service parameters from typed query formats and capabilities.
+   *
+   * @param name                  name of the feature service
+   * @param maxRecordCount        maximum number of records returned by a query
+   * @param supportedQueryFormats query formats supported by the service
+   * @param capabilities          capabilities enabled on the service
+   * @param sr                    optional spatial reference of the service
+   * @return parameters ready to send with a create-service request
+   * @since 0.4.0
    */
   def create(
               name: String,

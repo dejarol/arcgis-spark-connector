@@ -5,10 +5,13 @@ import io.github.dejarol.arcgis.spark.connector.core.utils.Strings
 
 object SearchFilterSuppliers {
 
-  /** TODO
-   * @param title
-   * @param `type`
-   * @return
+  /**
+   * Builds a search filter that matches an item by title and type.
+   *
+   * @param title  item title to match
+   * @param `type` ArcGIS item type to match
+   * @return a supplier that produces the ArcGIS search filter string
+   * @since 0.4.0
    */
   def forItemWithTitle(
                         title: String,

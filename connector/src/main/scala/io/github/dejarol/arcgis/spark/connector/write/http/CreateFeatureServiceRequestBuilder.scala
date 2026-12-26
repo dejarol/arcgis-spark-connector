@@ -5,11 +5,14 @@ import io.github.dejarol.arcgis.spark.connector.core.json.Json4SUtils
 import sttp.client4.multipart
 import sttp.model.Uri
 
-/** TODO
- * @param rootUri
- * @param username
- * @param token
- * @param createFeatureServiceParameters
+/**
+ * Builds a multipart POST request that creates an ArcGIS feature service.
+ *
+ * @param rootUri                         ArcGIS portal root URI
+ * @param username                        portal user that owns the new service
+ * @param token                           ArcGIS authentication token
+ * @param createFeatureServiceParameters  options used to create the feature service
+ * @since 0.4.0
  */
 case class CreateFeatureServiceRequestBuilder(
                                                private val rootUri: Uri,
@@ -19,6 +22,13 @@ case class CreateFeatureServiceRequestBuilder(
                                              )
   extends SttpEitherThrowableOrValueBuilder[CreateFeatureServiceResponse] {
 
+  /**
+   * Completes a partial STTP request into a create-service POST.
+   *
+   * @param initial partial request used as the starting point
+   * @return a fully configured STTP request that decodes a [[CreateFeatureServiceResponse]]
+   * @since 0.4.0
+   */
   override def build(initial: PReqType): EitherReq[Throwable, CreateFeatureServiceResponse] = {
 
     initial.post(

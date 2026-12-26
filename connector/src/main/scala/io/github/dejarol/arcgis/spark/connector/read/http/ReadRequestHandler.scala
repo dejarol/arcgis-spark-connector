@@ -66,8 +66,9 @@ case class ReadRequestHandler(override protected val backend: SyncBackend)
    *
    * When `outFields` is set, only fields whose names match (case-insensitive) are returned.
    *
-   * @param layerUri URI of the feature layer
-   * @param token    optional ArcGIS authentication token
+   * @param layerUri  URI of the feature layer
+   * @param token     optional ArcGIS authentication token
+   * @param outFields optional field names used to filter the returned definition
    * @return the (possibly filtered) layer fields and the layer geometry type
    * @since 0.4.0
    */

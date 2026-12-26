@@ -21,9 +21,11 @@ object Strings {
   def withSingleQuote(s: String): String = f"'$s'"
 
   /**
-   * TODO
-   * @param s
-   * @return
+   * Wraps a string in double quotes.
+   *
+   * @param s string to wrap
+   * @return `s` enclosed in double quotes
+   * @since 0.4.0
    */
   def withDoubleQuote(s: String): String = String.format("\"%s\"", s)
 
@@ -37,9 +39,11 @@ object Strings {
   def withParenthesis(s: String): String = f"($s)"
 
   /**
-   * TODO
-   * @param s
-   * @return
+   * Converts a Spark UTF-8 string to a Java string.
+   *
+   * @param s UTF-8 encoded string to convert
+   * @return the decoded Java string
+   * @since 0.4.0
    */
   def fromUTF8String(s: UTF8String): String = {
 

@@ -7,10 +7,12 @@ import sttp.client4.multipart
 import sttp.model.Uri
 
 /**
- * TODO
- * @param layerUri
- * @param token
- * @param features
+ * Builds a multipart POST request that adds features to an ArcGIS feature layer.
+ *
+ * @param layerUri URI of the target feature layer
+ * @param token    ArcGIS authentication token
+ * @param features features to append to the layer
+ * @since 0.4.0
  */
 case class AddFeaturesRequestBuilder(
                                        private val layerUri: Uri,
@@ -19,6 +21,13 @@ case class AddFeaturesRequestBuilder(
                                        )
   extends SttpEitherThrowableOrValueBuilder[AddFeaturesResponse] {
 
+  /**
+   * Completes a partial STTP request into an add-features POST.
+   *
+   * @param initial partial request used as the starting point
+   * @return a fully configured STTP request that decodes an [[AddFeaturesResponse]]
+   * @since 0.4.0
+   */
   override def build(initial: PReqType): EitherReq[Throwable, AddFeaturesResponse] = {
 
     initial

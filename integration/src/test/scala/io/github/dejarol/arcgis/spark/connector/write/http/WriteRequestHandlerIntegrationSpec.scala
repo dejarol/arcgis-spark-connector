@@ -63,10 +63,12 @@ class WriteRequestHandlerIntegrationSpec
 
         it("the addition of a definition to an empty service") {
 
-          // Step 1: create an empty service
+          val (layerId, layerName, geometryType) = (0, "points", EsriGeometryType.POINT)
+
           handler.featureServiceExists(serviceName) shouldBe false
-          val createResponse = handler.createFeatureService(
-            username, CreateFeatureServiceParameters.create(
+          val maybeAddDefinitionResponse = handler.createFeatureServiceWithDefinition(
+            username,
+            CreateFeatureServiceParameters.create(
               serviceName, 1000, Seq(FeatureServiceQueryFormat.JSON),
               Seq(
                 FeatureServiceCapability.CREATE,
@@ -76,17 +78,7 @@ class WriteRequestHandlerIntegrationSpec
                 FeatureServiceCapability.UPDATE
               ),
               Some(SpatialReference.withWKID(4326))
-            )
-          )
-
-          createResponse.itemId shouldBe defined
-          createResponse.encodedServiceURL shouldBe defined
-          handler.featureServiceExists(serviceName) shouldBe true
-
-          // Step 2: add a definition
-          val (layerId, layerName, geometryType) = (0, "points", EsriGeometryType.POINT)
-          val addDefinitionResponse = handler.addDefinitionToService(
-            createResponse.serviceAdminURLAsUri.get,
+            ),
             FeatureServiceDefinition(
               Seq(
                 FeatureLayerDefinition(
@@ -102,6 +94,9 @@ class WriteRequestHandlerIntegrationSpec
             )
           )
 
+          maybeAddDefinitionResponse shouldBe defined
+
+          val addDefinitionResponse = maybeAddDefinitionResponse.get
           addDefinitionResponse.succeeded() shouldBe true
 
           // Step 3: get definition and assert the result

@@ -5,7 +5,9 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * TODO
+ * Capabilities that can be enabled on an ArcGIS feature service.
+ *
+ * @since 0.4.0
  */
 public enum FeatureServiceCapability
         implements EnumWithAPIName {
@@ -19,8 +21,10 @@ public enum FeatureServiceCapability
     private final String name;
 
     /**
-     * TODO
-     * @param name
+     * Associates this capability with its ArcGIS REST API name.
+     *
+     * @param name name used by the ArcGIS REST API
+     * @since 0.4.0
      */
     @Contract(pure = true)
     FeatureServiceCapability(

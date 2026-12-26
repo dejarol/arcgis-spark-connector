@@ -8,10 +8,12 @@ import sttp.client4.multipart
 import sttp.model.Uri
 
 /**
- * TODO
- * @param featureServiceAdminUri
- * @param token
- * @param definition
+ * Builds a multipart POST request that adds a definition to an ArcGIS feature service.
+ *
+ * @param featureServiceAdminUri admin URI of the target feature service
+ * @param token                  ArcGIS authentication token
+ * @param definition             layers to add to the service
+ * @since 0.4.0
  */
 case class AddDefinitionToServiceRequestBuilder(
                                                private val featureServiceAdminUri: Uri,
@@ -20,6 +22,13 @@ case class AddDefinitionToServiceRequestBuilder(
                                                )
   extends SttpEitherThrowableOrValueBuilder[AddDefinitionToServiceResponse] {
 
+  /**
+   * Completes a partial STTP request into an add-to-definition POST.
+   *
+   * @param initial partial request used as the starting point
+   * @return a fully configured STTP request that decodes an [[AddDefinitionToServiceResponse]]
+   * @since 0.4.0
+   */
   override def build(initial: PReqType): EitherReq[Throwable, AddDefinitionToServiceResponse] = {
 
     initial.post(

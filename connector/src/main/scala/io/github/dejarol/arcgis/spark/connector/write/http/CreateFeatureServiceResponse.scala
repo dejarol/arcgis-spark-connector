@@ -3,12 +3,14 @@ package io.github.dejarol.arcgis.spark.connector.write.http
 import io.github.dejarol.arcgis.spark.connector.core.config.PropertyConversions
 import sttp.model.Uri
 
-/** TODO
+/**
+ * Body of an ArcGIS create-feature-service response.
  *
- * @param success
- * @param itemId
- * @param encodedServiceURL
- * @param serviceurl
+ * @param success           whether the service was created
+ * @param itemId            optional portal item identifier of the new service
+ * @param encodedServiceURL optional URL-encoded service URL
+ * @param serviceurl        optional REST URL of the new service
+ * @since 0.4.0
  */
 case class CreateFeatureServiceResponse(
                                          success: Boolean,
@@ -18,14 +20,20 @@ case class CreateFeatureServiceResponse(
                                        ) {
 
   /**
-   * TODO
-   * @return
+   * Converts the service REST URL to a URI, if present.
+   *
+   * @return the service URL as a URI, or `None` if `serviceurl` is absent
+   * @since 0.4.0
    */
   def serviceURLAsUri: Option[Uri] = serviceurl.map(PropertyConversions.ToUri(_))
 
   /**
-   * TODO
-   * @return
+   * Converts the service URL to its admin REST URI, if present.
+   *
+   * Replaces `/rest/services/` with `/rest/admin/services/` in the returned URL.
+   *
+   * @return the admin service URL as a URI, or `None` if `serviceurl` is absent
+   * @since 0.4.0
    */
   def serviceAdminURLAsUri: Option[Uri] = {
 

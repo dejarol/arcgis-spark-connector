@@ -7,8 +7,11 @@ import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
 
-/** TODO
+/**
+ * Spark DataSource write options for appending features to an ArcGIS feature layer.
+ *
  * @param properties configuration entries keyed by property name
+ * @since 0.4.0
  */
 case class WriteConfig(override protected val properties: CaseInsensitiveMap[String])
   extends IOConfig(properties) {
@@ -17,8 +20,12 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 
   private lazy val token: String = generateToken()
 
-  /** TODO
-   * @return
+  /**
+   * Requests an ArcGIS token using the configured authentication options.
+   *
+   * @return the generated token
+   * @throws RuntimeException if root URL or credentials are missing
+   * @since 0.4.0
    */
   def generateToken(): String = {
 
@@ -29,8 +36,10 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   }
 
   /**
-   * TODO
-   * @return
+   * Returns the number of features sent in each write request.
+   *
+   * @return the configured batch size, or `250` when unset
+   * @since 0.4.0
    */
   def batchSize: Int = {
 
@@ -41,8 +50,11 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
     )
   }
 
-  /** TODO
-   * @return
+  /**
+   * Builds a write request handler with the default STTP backend and a generated token.
+   *
+   * @return a handler bound to the configured authentication options
+   * @since 0.4.0
    */
   private def writeRequestsHandler(): WriteRequestHandler = {
 
@@ -66,15 +78,21 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
     )
   }
 
-  /** TODO
-   * @param action
-   * @tparam R
-   * @return
+  /**
+   * Runs an action against a request handler that uses the default STTP backend.
+   *
+   * @param action function applied to the request handler
+   * @tparam R result type of `action`
+   * @return the result of `action`
+   * @since 0.4.0
    */
   private def withRequestHandlerDo[R](action: WriteRequestHandler => R): R = action(writeRequestsHandler())
 
-  /** TODO
-   * @return
+  /**
+   * Fetches the feature layer's fields and geometry type from ArcGIS.
+   *
+   * @return the layer fields and geometry type
+   * @since 0.4.0
    */
   def getFeatureLayerDefinition: DefinesFieldsAndGeometry = {
 
@@ -84,8 +102,10 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   }
 
   /**
-   * TODO
-   * @param features
+   * Appends the given features to the configured feature layer.
+   *
+   * @param features features to add
+   * @since 0.4.0
    */
   def appendFeatures(
                     features: Seq[ArcgisFeature]
@@ -100,19 +120,25 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
 object WriteConfig {
 
   /**
-   * TODO
+   * Property key for the number of features sent in each write request.
+   *
+   * @since 0.4.0
    */
   final val BATCH_SIZE_KEY = "batchSize"
 
   /**
-   * TODO
+   * Batch size used when none is configured.
+   *
+   * @since 0.4.0
    */
   final val BATCH_SIZE_DEFAULT = 250
 
   /**
-   * TODO
-   * @param map
-   * @return
+   * Builds a write configuration from a Spark options map.
+   *
+   * @param map case-insensitive Spark options
+   * @return a write configuration backed by `map`
+   * @since 0.4.0
    */
   def fromCIMap(map: CaseInsensitiveStringMap): WriteConfig = {
 
