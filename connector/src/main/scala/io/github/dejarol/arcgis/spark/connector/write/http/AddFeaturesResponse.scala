@@ -32,4 +32,31 @@ case class AddResult(
  * @param addResults per-feature outcomes of the add-features request
  * @since 0.4.0
  */
-case class AddFeaturesResponse(addResults: Seq[AddResult])
+case class AddFeaturesResponse(addResults: Seq[AddResult]) {
+
+  /**
+   * TODO
+   * @return
+   */
+  def successes: Seq[AddResult] = addResults.filter(_.success)
+
+  /**
+   * TODO
+   * @return
+   */
+  def failures: Seq[AddResult] = addResults.filterNot(_.success)
+
+  /**
+   * TODO
+   * @return
+   */
+  def allSucceeded(): Boolean = addResults.forall(_.success)
+
+  /**
+   * TODO
+   * @return
+   */
+  def allFailed(): Boolean = addResults.forall {
+    result => !result.success
+  }
+}

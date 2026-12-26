@@ -125,27 +125,6 @@ case class WriteRequestHandler(
   }
 
   /**
-   * Creates a feature service and, when a service URL is returned, adds the given definition to it.
-   *
-   * @param username          portal user that owns the new service
-   * @param createParameters  options used to create the feature service
-   * @param serviceDefinition layers to add after the service is created
-   * @return the add-to-definition response, or `None` if the create response had no service URL
-   * @since 0.4.0
-   */
-  def createFeatureServiceWithDefinition(
-                                          username: String,
-                                          createParameters: CreateFeatureServiceParameters,
-                                          serviceDefinition: FeatureServiceDefinition
-                                        ): Option[AddDefinitionToServiceResponse] = {
-
-    createFeatureService(username, createParameters)
-      .serviceAdminURLAsUri.map {
-        url => addDefinitionToService(url, serviceDefinition)
-    }
-  }
-
-  /**
    * Adds features to a feature layer.
    *
    * @param layerUri URI of the target feature layer
