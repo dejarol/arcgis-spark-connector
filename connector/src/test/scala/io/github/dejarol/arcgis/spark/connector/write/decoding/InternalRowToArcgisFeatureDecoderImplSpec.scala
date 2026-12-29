@@ -32,17 +32,17 @@ class InternalRowToArcgisFeatureDecoderImplSpec
         it("as possible for these cases") {
 
           // String
-          assertAttributeDecoderOfType[UTF8StringDecoder.type](StringType, EsriFieldType.STRING)
+          assertAttributeDecoderOfType[UTF8StringDecoder](StringType, EsriFieldType.STRING)
 
           // Numeric types
-          assertAttributeDecoderOfType[IntDecoder.type ](IntegerType, EsriFieldType.INTEGER)
-          assertAttributeDecoderOfType[IntDecoder.type ](IntegerType, EsriFieldType.SMALL_INTEGER)
-          assertAttributeDecoderOfType[DoubleDecoder.type ](DoubleType, EsriFieldType.DOUBLE)
-          assertAttributeDecoderOfType[DoubleDecoder.type ](FloatType, EsriFieldType.DOUBLE)
+          assertAttributeDecoderOfType[IntDecoder](IntegerType, EsriFieldType.INTEGER)
+          assertAttributeDecoderOfType[IntDecoder](IntegerType, EsriFieldType.SMALL_INTEGER)
+          assertAttributeDecoderOfType[DoubleDecoder](DoubleType, EsriFieldType.DOUBLE)
+          assertAttributeDecoderOfType[DoubleDecoder](FloatType, EsriFieldType.DOUBLE)
 
           // Date/Timestamp
-          assertAttributeDecoderOfType[DateDecoder.type ](DateType, EsriFieldType.DATE)
-          assertAttributeDecoderOfType[TimestampDecoder.type ](TimestampType, EsriFieldType.DATE)
+          assertAttributeDecoderOfType[DateDecoder](DateType, EsriFieldType.DATE)
+          assertAttributeDecoderOfType[TimestampDecoder](TimestampType, EsriFieldType.DATE)
         }
       }
     }

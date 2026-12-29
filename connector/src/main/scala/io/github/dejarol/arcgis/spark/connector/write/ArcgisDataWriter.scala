@@ -46,7 +46,7 @@ class ArcgisDataWriter(
   /**
    * TODO
    */
-  override def close(): Unit = ???
+  override def close(): Unit = writeFeatures()
 
   private def writeFeatures(): Unit = {
 

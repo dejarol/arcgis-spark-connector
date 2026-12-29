@@ -97,11 +97,11 @@ object InternalRowToArcgisFeatureDecoderImpl {
                                            ): Option[SparkInternalValueDecoder] = {
 
     (sparkDType, esriDType) match {
-      case (StringType, EsriFieldType.STRING) => Some(UTF8StringDecoder)
-      case (IntegerType, EsriFieldType.INTEGER) | (IntegerType, EsriFieldType.SMALL_INTEGER) => Some(IntDecoder)
-      case (DoubleType, EsriFieldType.DOUBLE) | (FloatType, EsriFieldType.DOUBLE) => Some(DoubleDecoder)
-      case (DateType, EsriFieldType.DATE) => Some(DateDecoder)
-      case (TimestampType, EsriFieldType.DATE) => Some(TimestampDecoder)
+      case (StringType, EsriFieldType.STRING) => Some(new UTF8StringDecoder())
+      case (IntegerType, EsriFieldType.INTEGER) | (IntegerType, EsriFieldType.SMALL_INTEGER) => Some(new IntDecoder())
+      case (DoubleType, EsriFieldType.DOUBLE) | (FloatType, EsriFieldType.DOUBLE) => Some(new DoubleDecoder())
+      case (DateType, EsriFieldType.DATE) => Some(new DateDecoder())
+      case (TimestampType, EsriFieldType.DATE) => Some(new TimestampDecoder())
       case _ => None
     }
   }
