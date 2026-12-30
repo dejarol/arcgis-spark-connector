@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.write.config
 
 import io.github.dejarol.arcgis.spark.connector.core.JavaScalaConverters
 import io.github.dejarol.arcgis.spark.connector.core.config.{IOConfig, PropertyConversions}
-import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, DefinesFieldsAndGeometry}
+import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, DefinesFieldsAndGeometry, SpatialReference}
 import io.github.dejarol.arcgis.spark.connector.write.http.WriteRequestHandler
 import org.apache.spark.sql.catalyst.util.CaseInsensitiveMap
 import org.apache.spark.sql.util.CaseInsensitiveStringMap
@@ -48,6 +48,17 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
       PropertyConversions.ToInteger,
       BATCH_SIZE_DEFAULT
     )
+  }
+
+  def spatialReference: Option[SpatialReference] = {
+
+    val srOptions = propertiesStartingWithPrefix(SPATIAL_REFERENCE)
+    val wkid = srOptions.get("wkid").map(PropertyConversions.ToInteger.apply)
+    val latestWKID = srOptions.get("latestWkid").map(PropertyConversions.ToInteger.apply)
+    (wkid, latestWKID) match {
+      case (None, None) => None
+      case _ => Some(SpatialReference(wkid, latestWKID))
+    }
   }
 
   /**
@@ -132,6 +143,8 @@ object WriteConfig {
    * @since 0.4.0
    */
   final val BATCH_SIZE_DEFAULT = 250
+
+  final val SPATIAL_REFERENCE = "spatialReference."
 
   /**
    * Builds a write configuration from a Spark options map.

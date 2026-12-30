@@ -1,13 +1,14 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
 import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriFieldType, EsriGeometryType, FeatureLayerField}
-import io.github.dejarol.arcgis.spark.connector.core.schema.SparkGeometryTypes
+import io.github.dejarol.arcgis.spark.connector.core.schema.{SchemaUtils, SparkGeometryTypes}
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.types.{DataType, DateType, DoubleType, FloatType, IntegerType, StringType, StructType, TimestampType}
 import org.json4s.{JObject, JValue}
 
 /** TODO
  * @param attributesDecoders
+ * @param geometryDecoder
  */
 case class InternalRowToArcgisFeatureDecoderImpl(
                                                   private val attributesDecoders: Map[InternalColumn, SparkInternalValueDecoder],
@@ -56,6 +57,14 @@ case class InternalRowToArcgisFeatureDecoderImpl(
 
 object InternalRowToArcgisFeatureDecoderImpl {
 
+  /**
+   * TODO
+   * @param schema
+   * @param geometryColName
+   * @param layerFields
+   * @param geometryType
+   * @return
+   */
   def build(
              schema: StructType,
              geometryColName: String,
@@ -80,7 +89,7 @@ object InternalRowToArcgisFeatureDecoderImpl {
         (column, attributeDecoderFor(column.dtype, esriDType).get)
     }
 
-    // [3] If no field can be encoded, return
+    // [3] If no field can be encoded, throw an exception
     val geometryField = schema(geometryColName)
     val geometryFieldOrdinal = schema.indexOf(geometryField)
     val geometryDecoder = geometryDecoderFor(geometryField.dataType, geometryType)
@@ -91,6 +100,12 @@ object InternalRowToArcgisFeatureDecoderImpl {
     }
   }
 
+  /**
+   * TODO
+   * @param sparkDType
+   * @param esriDType
+   * @return
+   */
   private[decoding] def attributeDecoderFor(
                                              sparkDType: DataType,
                                              esriDType: EsriFieldType
@@ -106,6 +121,12 @@ object InternalRowToArcgisFeatureDecoderImpl {
     }
   }
 
+  /**
+   * TODO
+   * @param geometryColumnSparkDtype
+   * @param esriGeometryType
+   * @return
+   */
   private[decoding] def geometryDecoderFor(
                                             geometryColumnSparkDtype: DataType,
                                             esriGeometryType: EsriGeometryType
