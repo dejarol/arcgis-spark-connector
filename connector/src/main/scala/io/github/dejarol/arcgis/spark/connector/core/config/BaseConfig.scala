@@ -153,8 +153,8 @@ class BaseConfig(protected val properties: CaseInsensitiveMap[String])
 
     CaseInsensitiveMap(
       properties.collect {
-        case (k, v) if k.startsWith(prefix) => (
-          k.stripPrefix(prefix), v
+        case (k, v) if k.startsWith(prefix.toLowerCase) => (
+          k.stripPrefix(prefix.toLowerCase), v
         )
       }
     )

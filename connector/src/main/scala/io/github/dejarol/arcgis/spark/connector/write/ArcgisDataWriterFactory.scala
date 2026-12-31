@@ -1,8 +1,9 @@
 package io.github.dejarol.arcgis.spark.connector.write
 
+import io.github.dejarol.arcgis.spark.connector.core.models.{DefinesFieldsAndGeometry, EsriGeometryType}
 import io.github.dejarol.arcgis.spark.connector.core.schema.SchemaUtils
 import io.github.dejarol.arcgis.spark.connector.write.config.WriteConfig
-import io.github.dejarol.arcgis.spark.connector.write.decoding.InternalRowToArcgisFeatureDecoderImpl
+import io.github.dejarol.arcgis.spark.connector.write.decoding.{InternalRowToArcgisFeatureDecoder, InternalRowToArcgisFeatureDecoderImpl}
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.connector.write.{DataWriter, DataWriterFactory}
 import org.apache.spark.sql.types.StructType
@@ -27,9 +28,10 @@ class ArcgisDataWriterFactory(
     new ArcgisDataWriter(
       config,
       InternalRowToArcgisFeatureDecoderImpl.build(
+        config,
         schema,
         SchemaUtils.GEOMETRY_COLUMN_NAME,
-        featureLayerDefinition.getFields(), featureLayerDefinition.getGeoemtryType()
+        featureLayerDefinition.getFields(), featureLayerDefinition.getGeometryType()
       )
     )
   }

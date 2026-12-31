@@ -37,7 +37,7 @@ case class FeatureLayerDefinition(
    * @return the ArcGIS geometry type of the layer's features
    * @since 0.4.0
    */
-  override def getGeoemtryType(): EsriGeometryType = geometryType
+  override def getGeometryType(): EsriGeometryType = geometryType
 
   /**
    * Restricts this layer definition to the named fields, matching names case-insensitively.

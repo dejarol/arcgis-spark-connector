@@ -22,7 +22,7 @@ public class IntDecoder
     @Override
     public JValue decode(Object value) {
 
-        int intValue = ((Integer) value).intValue();
+        int intValue = (Integer) value;
         return new JInt(BigInt.apply(intValue));
     }
 }

@@ -80,7 +80,7 @@ class ReadRequestHandlerIntegrationSpec
           val definition = handler.getFeatureLayerDefinition(polygonLayerUri, None, None)
 
           definition.getFields() shouldNot be (empty)
-          definition.getGeoemtryType() shouldEqual EsriGeometryType.POLYGON
+          definition.getGeometryType() shouldEqual EsriGeometryType.POLYGON
         }
 
         it("when outFields is set") {
@@ -90,7 +90,7 @@ class ReadRequestHandlerIntegrationSpec
 
           definition.getFields() should have size outFields.size
           definition.getFields().map(_.name.toLowerCase) should contain theSameElementsInOrderAs outFields
-          definition.getGeoemtryType() shouldEqual EsriGeometryType.POLYGON
+          definition.getGeometryType() shouldEqual EsriGeometryType.POLYGON
         }
       }
 

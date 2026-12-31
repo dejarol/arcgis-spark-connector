@@ -1,18 +1,20 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
+import io.github.dejarol.arcgis.spark.connector.core.IllegalGeometryColumnException
 import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriFieldType, EsriGeometryType, FeatureLayerField}
-import io.github.dejarol.arcgis.spark.connector.core.schema.{SchemaUtils, SparkGeometryTypes}
+import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
+import io.github.dejarol.arcgis.spark.connector.write.config.{GeometryConfig, WriteConfig}
 import org.apache.spark.sql.catalyst.InternalRow
-import org.apache.spark.sql.types.{DataType, DateType, DoubleType, FloatType, IntegerType, StringType, StructType, TimestampType}
-import org.json4s.{JObject, JValue}
+import org.apache.spark.sql.types._
+import org.json4s.JValue
 
 /** TODO
  * @param attributesDecoders
  * @param geometryDecoder
  */
 case class InternalRowToArcgisFeatureDecoderImpl(
-                                                  private val attributesDecoders: Map[InternalColumn, SparkInternalValueDecoder],
-                                                  private val geometryDecoder: (InternalColumn, SparkInternalValueDecoder)
+                                                  private val attributesDecoders: Map[OrdinalColumn, SparkInternalValueDecoder],
+                                                  private val geometryDecoder: (OrdinalColumn, SparkInternalValueDecoder)
                                                 )
   extends InternalRowToArcgisFeatureDecoder {
 
@@ -66,6 +68,7 @@ object InternalRowToArcgisFeatureDecoderImpl {
    * @return
    */
   def build(
+             config: WriteConfig,
              schema: StructType,
              geometryColName: String,
              layerFields: Seq[FeatureLayerField],
@@ -77,14 +80,14 @@ object InternalRowToArcgisFeatureDecoderImpl {
     val sparkFieldsWithNamesakeLayerField = schema.zipWithIndex.collect {
       case (field, i) if !field.name.equals(geometryColName) & layerFieldsMap.contains(field.name) =>
         (
-          InternalColumn(field.name, i, field.dataType),
+          OrdinalColumn(field.name, i, field.dataType),
           layerFieldsMap(field.name).`type`
         )
     }.toMap
 
     // [2] From the previous set of fields, detect those Spark fields whose
     // datatype is compatible with the related EsriFieldType
-    val encodableAttributes = sparkFieldsWithNamesakeLayerField.collect {
+    val decodableAttributes = sparkFieldsWithNamesakeLayerField.collect {
       case (column, esriDType) if attributeDecoderFor(column.dtype, esriDType).isDefined =>
         (column, attributeDecoderFor(column.dtype, esriDType).get)
     }
@@ -92,11 +95,11 @@ object InternalRowToArcgisFeatureDecoderImpl {
     // [3] If no field can be encoded, throw an exception
     val geometryField = schema(geometryColName)
     val geometryFieldOrdinal = schema.indexOf(geometryField)
-    val geometryDecoder = geometryDecoderFor(geometryField.dataType, geometryType)
-    if (encodableAttributes.nonEmpty) {
-     null
+    val geometryDecoder = geometryDecoderFor(null, geometryType)
+    if (decodableAttributes.nonEmpty) {
+      null
     } else {
-     throw new RuntimeException("TODO!")
+      throw new RuntimeException("TODO!")
     }
   }
 
@@ -123,19 +126,34 @@ object InternalRowToArcgisFeatureDecoderImpl {
 
   /**
    * TODO
-   * @param geometryColumnSparkDtype
-   * @param esriGeometryType
-   * @return
    */
   private[decoding] def geometryDecoderFor(
-                                            geometryColumnSparkDtype: DataType,
+                                            writeConfig: WriteConfig,
                                             esriGeometryType: EsriGeometryType
-                                          ): Option[SparkInternalValueDecoder] = {
+                                          ): GeometryDecoder = {
 
-    (geometryColumnSparkDtype, esriGeometryType) match {
-      case (s: StructType, EsriGeometryType.POINT) if s.equals(SparkGeometryTypes.POINT) => None
-      case (s: StructType, EsriGeometryType.POLYGON) if s.equals(SparkGeometryTypes.POLYGON) => None
-      case _ => None
+    esriGeometryType match {
+      case EsriGeometryType.POLYGON => ???
+      case EsriGeometryType.POINT => decoderForPoints(
+        writeConfig, null
+      )
     }
+  }
+
+  private[decoding] def decoderForPoints(
+                                          writeConfig: WriteConfig,
+                                          schema: StructType
+                                        ): GeometryDecoder = {
+
+    val geometryConfig = writeConfig.geometryConfig
+    geometryConfig.geometryColumnName match {
+      case Some(colName) => EmbeddedPointGeometryColumnDecoderBuilder(schema, colName).build()
+      case None => decoderForXYCoordinates()
+    }
+  }
+
+  private[decoding] def decoderForXYCoordinates(): GeometryDecoder = {
+
+    null
   }
 }

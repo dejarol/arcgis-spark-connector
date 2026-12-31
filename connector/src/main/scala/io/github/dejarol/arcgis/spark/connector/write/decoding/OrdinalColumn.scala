@@ -7,7 +7,7 @@ import org.apache.spark.sql.types.DataType
  * @param ordinal
  * @param dtype
  */
-case class InternalColumn(
+case class OrdinalColumn(
                            name: String,
                            ordinal: Int,
                            dtype: DataType

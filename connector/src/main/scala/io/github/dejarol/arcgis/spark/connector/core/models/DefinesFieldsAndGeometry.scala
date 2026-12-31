@@ -21,5 +21,5 @@ trait DefinesFieldsAndGeometry {
    * @return the ArcGIS geometry type of the layer's features
    * @since 0.4.0
    */
-  def getGeoemtryType(): EsriGeometryType
+  def getGeometryType(): EsriGeometryType
 }
