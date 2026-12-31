@@ -1,8 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
-import io.github.dejarol.arcgis.spark.connector.core.IllegalGeometryColumnException
 import io.github.dejarol.arcgis.spark.connector.core.models.{ArcgisFeature, EsriFieldType, EsriGeometryType, FeatureLayerField}
-import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
 import io.github.dejarol.arcgis.spark.connector.write.config.{GeometryConfig, WriteConfig}
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.types._
@@ -130,29 +128,36 @@ object InternalRowToArcgisFeatureDecoderImpl {
   private[decoding] def geometryDecoderFor(
                                             writeConfig: WriteConfig,
                                             esriGeometryType: EsriGeometryType
-                                          ): GeometryDecoder = {
+                                          ): GeometryDecoderBuilder = {
 
     esriGeometryType match {
       case EsriGeometryType.POLYGON => ???
-      case EsriGeometryType.POINT => decoderForPoints(
-        writeConfig, null
-      )
+      case EsriGeometryType.POINT => decoderForPoints(writeConfig.geometryConfig, null)
     }
   }
 
   private[decoding] def decoderForPoints(
-                                          writeConfig: WriteConfig,
+                                          geometryConfig: GeometryConfig,
                                           schema: StructType
-                                        ): GeometryDecoder = {
+                                        ): GeometryDecoderBuilder = {
 
-    val geometryConfig = writeConfig.geometryConfig
+    // If geometry column is specified,
     geometryConfig.geometryColumnName match {
-      case Some(colName) => EmbeddedPointGeometryColumnDecoderBuilder(schema, colName).build()
-      case None => decoderForXYCoordinates()
+      // return a builder whose decoder will retrieve everything from a single, embedded geometry column
+      case Some(colName) => EmbeddedPointGeometryColumnDecoderBuilder(schema, colName)
+
+      // Otherwise, return a builder that creates the geometry on the fly, given 'x' and 'y'
+      case None =>
+        (geometryConfig.xColumnName(), geometryConfig.yColumnName(), geometryConfig.wkid) match {
+          case (Some(x), Some(y), Some(sr)) => null // TODO
+          case _ => throw new IllegalStateException(
+            ""
+          )
+        }
     }
   }
 
-  private[decoding] def decoderForXYCoordinates(): GeometryDecoder = {
+  private[decoding] def decoderForXYCoordinates(): GeometryDecoderBuilder = {
 
     null
   }

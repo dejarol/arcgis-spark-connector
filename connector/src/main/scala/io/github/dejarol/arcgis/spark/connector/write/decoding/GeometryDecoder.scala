@@ -11,3 +11,11 @@ trait GeometryDecoder
 
   def decode(row: InternalRow): JObject
 }
+
+/**
+ * TODO
+ */
+trait GeometryDecoderBuilder {
+
+  def build(): GeometryDecoder
+}

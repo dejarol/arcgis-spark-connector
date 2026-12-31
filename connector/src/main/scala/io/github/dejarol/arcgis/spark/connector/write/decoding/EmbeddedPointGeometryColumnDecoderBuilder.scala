@@ -1,20 +1,29 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
 import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
-import io.github.dejarol.arcgis.spark.connector.core.{BuilderOf, IllegalGeometryColumnException}
+import io.github.dejarol.arcgis.spark.connector.core.IllegalGeometryColumnException
 import org.apache.spark.sql.types.StructType
 
 /**
- * TODO
- * @param schema
- * @param fieldName
+ * Builds a decoder for an embedded point geometry column.
+ *
+ * @param schema    Spark schema of the rows to decode
+ * @param fieldName name of the geometry column
+ * @since 0.4.0
  */
 case class EmbeddedPointGeometryColumnDecoderBuilder(
                                                       private val schema: StructType,
                                                       private val fieldName: String
                                                     )
-  extends BuilderOf[EmbeddedPointGeometryColumnDecoder] {
+  extends GeometryDecoderBuilder {
 
+  /**
+   * Creates a decoder after validating that the named field is a point geometry struct.
+   *
+   * @return a decoder bound to the geometry column
+   * @throws IllegalGeometryColumnException if the field is not a struct with `x`, `y`, and `spatialReference`
+   * @since 0.4.0
+   */
   override def build(): EmbeddedPointGeometryColumnDecoder = {
 
     import StructTypeExtension._
