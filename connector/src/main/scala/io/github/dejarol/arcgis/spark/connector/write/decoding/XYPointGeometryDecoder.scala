@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
-import io.github.dejarol.arcgis.spark.connector.core.IllegalGeometryColumnException
+import io.github.dejarol.arcgis.spark.connector.core.{BuilderOf, IllegalGeometryColumnException}
 import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.types.StructType
@@ -57,12 +57,12 @@ object XYPointGeometryDecoder {
                xColName: String,
                yColName: String,
                wkid: Int
-             ): GeometryDecoderBuilder = {
+             ): BuilderOf[GeometryDecoder] = {
 
     import StructTypeExtension._
 
     //noinspection ConvertExpressionToSAM
-    new GeometryDecoderBuilder {
+    new BuilderOf[GeometryDecoder] {
 
       /**
        * Validates the coordinate columns and creates the decoder.

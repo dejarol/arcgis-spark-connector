@@ -46,10 +46,7 @@ case class GeometryConfig(override protected val properties: CaseInsensitiveMap[
    * @return the geometry column name, or `None` if unset
    * @since 0.4.0
    */
-  def geometryColumnName: Option[String] = {
-
-    get(GEOMETRY_COLUMN_NAME_KEY)
-  }
+  def geometryColumnName: Option[String] = get(GEOMETRY_COLUMN_NAME_KEY)
 
   /**
    * Returns the name of the column that holds x coordinates.
@@ -57,10 +54,7 @@ case class GeometryConfig(override protected val properties: CaseInsensitiveMap[
    * @return the x column name, or `None` if unset
    * @since 0.4.0
    */
-  def xColumnName(): Option[String] = {
-
-    get(X_KEY)
-  }
+  def xColumnName(): Option[String] = get(X_KEY)
 
   /**
    * Returns the name of the column that holds y coordinates.
@@ -68,10 +62,7 @@ case class GeometryConfig(override protected val properties: CaseInsensitiveMap[
    * @return the y column name, or `None` if unset
    * @since 0.4.0
    */
-  def yColumnName(): Option[String] = {
-
-    get(Y_KEY)
-  }
+  def yColumnName(): Option[String] = get(Y_KEY)
 }
 
 object GeometryConfig {

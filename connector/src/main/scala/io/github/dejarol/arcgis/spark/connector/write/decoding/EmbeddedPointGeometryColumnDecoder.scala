@@ -1,6 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
-import io.github.dejarol.arcgis.spark.connector.core.IllegalGeometryColumnException
+import io.github.dejarol.arcgis.spark.connector.core.{BuilderOf, IllegalGeometryColumnException}
 import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.types.StructType
@@ -100,10 +100,10 @@ object EmbeddedPointGeometryColumnDecoder {
   def builder(
                schema: StructType,
                fieldName: String
-             ): GeometryDecoderBuilder = {
+             ): BuilderOf[GeometryDecoder] = {
 
     //noinspection ConvertExpressionToSAM
-    new GeometryDecoderBuilder {
+    new BuilderOf[GeometryDecoder] {
 
       /**
        * Validates the geometry column and creates the decoder.

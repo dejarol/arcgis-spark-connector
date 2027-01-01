@@ -12,15 +12,15 @@ import org.json4s.JValue
  */
 case class InternalRowToArcgisFeatureDecoderImpl(
                                                   private val attributesDecoders: Map[OrdinalColumn, SparkInternalValueDecoder],
-                                                  private val geometryDecoder: (OrdinalColumn, SparkInternalValueDecoder)
+                                                  private val geometryDecoder: GeometryDecoder
                                                 )
   extends InternalRowToArcgisFeatureDecoder {
 
   override def decode(row: InternalRow): ArcgisFeature = {
 
     val attributes: Map[String, JValue] = attributesOf(row)
-    val geometry: Option[JValue] = geometryOf(row)
-    ArcgisFeature(attributes, geometry)
+    val geometry: JValue = geometryDecoder.decode(row)
+    ArcgisFeature(attributes, Some(geometry))
   }
 
   /** TODO
@@ -33,24 +33,6 @@ case class InternalRowToArcgisFeatureDecoderImpl(
     attributesDecoders.collect {
       case (column, decoder) if !row.isNullAt(column.ordinal) =>
         (column.name, decoder.decode(row.get(column.ordinal, column.dtype)))
-    }
-  }
-
-  /** TODO
-   * @param row
-   * @return
-   */
-  private def geometryOf(row: InternalRow): Option[JValue] = {
-
-    val (column, decoder) = geometryDecoder
-    if (!row.isNullAt(column.ordinal)) {
-      Some(
-        decoder.decode(
-          row.get(column.ordinal, column.dtype)
-        )
-      )
-    } else {
-      None
     }
   }
 }

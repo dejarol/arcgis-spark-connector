@@ -20,19 +20,3 @@ trait GeometryDecoder
    */
   def decode(row: InternalRow): JObject
 }
-
-/**
- * Builds a [[GeometryDecoder]] after validating the write schema.
- *
- * @since 0.4.0
- */
-trait GeometryDecoderBuilder {
-
-  /**
-   * Creates a geometry decoder for the configured schema.
-   *
-   * @return a decoder ready to convert Spark rows
-   * @since 0.4.0
-   */
-  def build(): GeometryDecoder
-}
