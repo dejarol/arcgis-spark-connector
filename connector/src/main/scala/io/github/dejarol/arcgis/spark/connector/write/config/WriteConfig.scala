@@ -53,7 +53,7 @@ case class WriteConfig(override protected val properties: CaseInsensitiveMap[Str
   def geometryConfig: GeometryConfig = {
 
     GeometryConfig(
-      propertiesStartingWithPrefix(GEOMETRY_KEY_PREFIX)
+      propertiesStartingWithPrefix(GEOMETRY_PROPERTIES_PREFIX)
     )
   }
 
@@ -140,7 +140,7 @@ object WriteConfig {
    */
   final val BATCH_SIZE_DEFAULT = 250
 
-  final val GEOMETRY_KEY_PREFIX = "geometry."
+  final val GEOMETRY_PROPERTIES_PREFIX = "geometry."
 
   /**
    * Builds a write configuration from a Spark options map.

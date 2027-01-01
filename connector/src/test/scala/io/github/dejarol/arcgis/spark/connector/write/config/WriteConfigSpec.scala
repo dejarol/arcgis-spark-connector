@@ -41,7 +41,7 @@ class WriteConfigSpec
           // Non-empty config with suitable values: we expect geometry config to be non-empty
           val geometryConfig = WriteConfig(
             createSingletonCIMap(
-              WriteConfig.GEOMETRY_KEY_PREFIX + "x", "longitude"
+              WriteConfig.GEOMETRY_PROPERTIES_PREFIX + "x", "longitude"
             )
           ).geometryConfig
 

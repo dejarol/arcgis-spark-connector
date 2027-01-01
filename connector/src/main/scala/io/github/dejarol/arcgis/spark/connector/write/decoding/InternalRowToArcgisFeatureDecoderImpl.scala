@@ -66,7 +66,7 @@ object InternalRowToArcgisFeatureDecoderImpl {
    * @return
    */
   def build(
-             config: WriteConfig,
+             writeConfig: WriteConfig,
              schema: StructType,
              geometryColName: String,
              layerFields: Seq[FeatureLayerField],
@@ -93,7 +93,7 @@ object InternalRowToArcgisFeatureDecoderImpl {
     // [3] If no field can be encoded, throw an exception
     val geometryField = schema(geometryColName)
     val geometryFieldOrdinal = schema.indexOf(geometryField)
-    val geometryDecoder = geometryDecoderFor(null, geometryType)
+    val geometryDecoder = geometryDecoderFor(geometryType, writeConfig, schema)
     if (decodableAttributes.nonEmpty) {
       null
     } else {
@@ -126,16 +126,23 @@ object InternalRowToArcgisFeatureDecoderImpl {
    * TODO
    */
   private[decoding] def geometryDecoderFor(
+                                            esriGeometryType: EsriGeometryType,
                                             writeConfig: WriteConfig,
-                                            esriGeometryType: EsriGeometryType
+                                            schema: StructType
                                           ): GeometryDecoderBuilder = {
 
     esriGeometryType match {
       case EsriGeometryType.POLYGON => ???
-      case EsriGeometryType.POINT => decoderForPoints(writeConfig.geometryConfig, null)
+      case EsriGeometryType.POINT => decoderForPoints(writeConfig.geometryConfig, schema)
     }
   }
 
+  /**
+   * TODO
+   * @param geometryConfig
+   * @param schema
+   * @return
+   */
   private[decoding] def decoderForPoints(
                                           geometryConfig: GeometryConfig,
                                           schema: StructType
@@ -144,21 +151,24 @@ object InternalRowToArcgisFeatureDecoderImpl {
     // If geometry column is specified,
     geometryConfig.geometryColumnName match {
       // return a builder whose decoder will retrieve everything from a single, embedded geometry column
-      case Some(colName) => EmbeddedPointGeometryColumnDecoderBuilder(schema, colName)
+      case Some(colName) => EmbeddedPointGeometryColumnDecoder.builder(schema, colName)
 
-      // Otherwise, return a builder that creates the geometry on the fly, given 'x' and 'y'
+      // Otherwise, return a builder that creates the geometry on the fly, given 'x', 'y' and 'wkid'
       case None =>
         (geometryConfig.xColumnName(), geometryConfig.yColumnName(), geometryConfig.wkid) match {
-          case (Some(x), Some(y), Some(sr)) => null // TODO
-          case _ => throw new IllegalStateException(
-            ""
+          case (Some(xCol), Some(yCol), Some(wkid)) => XYPointGeometryDecoder.builder(schema, xCol, yCol, wkid)
+          case _ =>
+
+            // If any of 'x', 'y' or 'wkid' is unset, throw an exception
+            val prefix = WriteConfig.GEOMETRY_PROPERTIES_PREFIX
+            throw new IllegalStateException(
+            f"When '${prefix + GeometryConfig.GEOMETRY_COLUMN_NAME_KEY}' is unset, " +
+              f"you must specify all of the following options: " +
+              f"'${prefix + GeometryConfig.X_KEY}' (longitude column), " +
+              f"'${prefix + GeometryConfig.Y_KEY}' (latitude column) and " +
+              f"'${prefix + GeometryConfig.WKID_KEY}' (the geometry wkid)"
           )
         }
     }
-  }
-
-  private[decoding] def decoderForXYCoordinates(): GeometryDecoderBuilder = {
-
-    null
   }
 }
