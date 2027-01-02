@@ -30,7 +30,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrown.code() shouldBe InternalRowDecoderErrorCode.forNonExistingGeometryColumn(geometryColumnName)
+          thrown.errorCode shouldBe InternalRowDecoderBuilderException.GEOMETRY_COLUMN_DOES_NOT_EXIST
         }
 
         it("the field is not a StructType") {
@@ -42,7 +42,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrown.code() shouldBe InternalRowDecoderErrorCode.forInvalidPointGeometryColumn(geometryColumnName)
+          thrown.errorCode shouldBe InternalRowDecoderBuilderException.INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
         }
 
         it("the field is a StructType that does not contain x, y, or spatialReference") {
@@ -63,7 +63,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
           )
 
           // Create the expected error code
-          val expectedErrorCode = InternalRowDecoderErrorCode.forInvalidPointGeometryColumn(geometryColumnName)
+          val expectedErrorCode = InternalRowDecoderBuilderException.INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
 
           val throwsForCase1 = the[InternalRowDecoderBuilderException] thrownBy {
             EmbeddedPointGeometryColumnDecoderBuilder(
@@ -71,7 +71,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          throwsForCase1.code() shouldBe expectedErrorCode
+          throwsForCase1.errorCode shouldBe expectedErrorCode
 
           val thrownForCase2 = the[InternalRowDecoderBuilderException] thrownBy {
             EmbeddedPointGeometryColumnDecoderBuilder(
@@ -79,7 +79,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrownForCase2.code() shouldBe expectedErrorCode
+          thrownForCase2.errorCode shouldBe expectedErrorCode
 
           val thrownForCase3 = the[InternalRowDecoderBuilderException] thrownBy {
             EmbeddedPointGeometryColumnDecoderBuilder(
@@ -87,7 +87,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrownForCase3.code() shouldBe expectedErrorCode
+          thrownForCase3.errorCode shouldBe expectedErrorCode
         }
       }
 

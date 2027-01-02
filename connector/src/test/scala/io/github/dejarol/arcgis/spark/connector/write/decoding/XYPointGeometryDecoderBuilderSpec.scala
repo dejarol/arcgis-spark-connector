@@ -23,8 +23,8 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          val expectedCode = InternalRowDecoderErrorCode.forNonEligibleXYColumn("x")
-          case1Ex.code() shouldBe expectedCode
+          val expectedCode = InternalRowDecoderBuilderException.INVALID_XY_COLUMN
+          case1Ex.errorCode shouldBe expectedCode
 
           // Case 2: x field exists, but it's not a double
           val case2Ex = the [InternalRowDecoderBuilderException] thrownBy {
@@ -34,7 +34,7 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          case2Ex.code() shouldBe expectedCode
+          case2Ex.errorCode shouldBe expectedCode
         }
 
         it("y column does not exist or it's not a double") {
@@ -47,8 +47,8 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          val expectedCode = InternalRowDecoderErrorCode.forNonEligibleXYColumn("y")
-          case1Ex.code() shouldBe expectedCode
+          val expectedCode = InternalRowDecoderBuilderException.INVALID_XY_COLUMN
+          case1Ex.errorCode shouldBe expectedCode
 
           // Case 2: y field exists, but it's not a double
           val case2Ex = the [InternalRowDecoderBuilderException] thrownBy {
@@ -58,7 +58,7 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          case2Ex.code() shouldBe expectedCode
+          case2Ex.errorCode shouldBe expectedCode
         }
       }
 

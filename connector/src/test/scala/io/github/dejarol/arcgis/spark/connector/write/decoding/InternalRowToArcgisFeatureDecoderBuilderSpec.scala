@@ -74,7 +74,7 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
             )
           }
 
-          thrown.code shouldBe InternalRowDecoderErrorCode.forNoFeatureLayerFieldMatchedByName()
+          thrown.errorCode shouldBe InternalRowDecoderBuilderException.NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME
         }
 
         it("at least one FeatureLayer field matches by name, but its datatype is incompatible") {
@@ -89,14 +89,16 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
             )
           }
 
-          thrown.code() shouldBe InternalRowDecoderErrorCode.forNoFeatureLayerFieldMatchedByNameAndType()
+          thrown.errorCode shouldBe InternalRowDecoderBuilderException.NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME_AND_TYPE
         }
 
         describe("at least one FeatureLayer field fully matches, but") {
           describe("for point geometries") {
             it("geometry column does not exist") {
 
-              val thrown = the[IllegalArgumentException] thrownBy {
+              // A candidate geometry column ('point') exists in the schema,
+              // but the user configured 'shape' (i.e. a non-existing column)
+              val thrown = the[InternalRowDecoderBuilderException] thrownBy {
                 buildFullDecoder(
                   WriteConfig(
                     createSingletonCIMap(WriteConfig.GEOMETRY_PROPERTIES_PREFIX + GeometryConfig.GEOMETRY_COLUMN_NAME_KEY, "shape")
@@ -116,11 +118,12 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
                 )
               }
 
-              // TODO:
+              thrown.errorCode shouldBe InternalRowDecoderBuilderException.GEOMETRY_COLUMN_DOES_NOT_EXIST
             }
 
             it("the geometry column is invalid") {
 
+              // TODO
             }
 
             it("coordinates columns are invalid") {

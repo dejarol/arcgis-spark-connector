@@ -27,9 +27,7 @@ case class XYPointGeometryDecoderBuilder(private val schema: StructType,
       )
     } else {
       val invalidColumn = if (!xIsValid) xColName else yColName
-      throw new InternalRowDecoderBuilderException(
-        InternalRowDecoderErrorCode.forNonEligibleXYColumn(invalidColumn)
-      )
+      throw InternalRowDecoderBuilderException.forNonEligibleXYColumn(invalidColumn)
     }
   }
 }

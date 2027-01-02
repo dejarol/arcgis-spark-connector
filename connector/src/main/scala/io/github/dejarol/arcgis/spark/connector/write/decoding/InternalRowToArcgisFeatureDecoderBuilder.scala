@@ -60,9 +60,7 @@ class InternalRowToArcgisFeatureDecoderBuilder(
 
     // If no FeatureLayer field matches, throw an exception
     if (output.isEmpty) {
-      throw new InternalRowDecoderBuilderException(
-        InternalRowDecoderErrorCode.forNoFeatureLayerFieldMatchedByName()
-      )
+      throw InternalRowDecoderBuilderException.forNoFeatureLayerFieldMatchedByName()
     }
 
     // Log FeatureLayer fields that cannot be mapped to DataFrame fields:
@@ -94,9 +92,7 @@ class InternalRowToArcgisFeatureDecoderBuilder(
 
     // If no Feature layer field matches, better to throw an exception
     if (ordinalColumnsAndDecoders.isEmpty) {
-      throw new InternalRowDecoderBuilderException(
-        InternalRowDecoderErrorCode.forNoFeatureLayerFieldMatchedByNameAndType()
-      )
+      throw InternalRowDecoderBuilderException.forNoFeatureLayerFieldMatchedByNameAndType()
     }
 
     // Log FeatureLayer fields that cannot be mapped to DataFrame fields as their datatypes are not compatible:
@@ -171,15 +167,7 @@ class InternalRowToArcgisFeatureDecoderBuilder(
           case _ =>
 
             // If any of 'x', 'y' or 'wkid' is unset, throw an exception
-            val prefix = WriteConfig.GEOMETRY_PROPERTIES_PREFIX
-            throw new IllegalStateException(
-              f"When writing to a point layer and '${prefix + GeometryConfig.GEOMETRY_COLUMN_NAME_KEY}' is unset, " +
-                f"all of the following options must be specified " +
-                f"'${prefix + GeometryConfig.X_KEY}' (longitude column), " +
-                f"'${prefix + GeometryConfig.Y_KEY}' (latitude column) and " +
-                f"'${prefix + GeometryConfig.WKID_KEY}' (the geometry wkid). " +
-                f"Please make sure to set all of these properties correctly"
-            )
+            throw InternalRowDecoderBuilderException.forMissingPointGeometrySettings()
         }
     }
   }

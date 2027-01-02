@@ -20,11 +20,7 @@ case class EmbeddedPointGeometryColumnDecoderBuilder(
 
     schema.safeIndexOfField(fieldName) match {
       case Some(value) => buildPointDecoderForField(schema(value))
-      case None => throw new InternalRowDecoderBuilderException(
-        InternalRowDecoderErrorCode.forNonExistingGeometryColumn(
-          fieldName
-        )
-      )
+      case None => throw InternalRowDecoderBuilderException.forNonExistingGeometryColumn(fieldName)
     }
   }
 
@@ -45,9 +41,7 @@ case class EmbeddedPointGeometryColumnDecoderBuilder(
           spatialReferenceStructSchema.unsafeIndexOfField("wkid"),
           spatialReferenceStructSchema.latestWKIDOrdinal()
         )
-      case _ => throw new InternalRowDecoderBuilderException(
-        InternalRowDecoderErrorCode.forInvalidPointGeometryColumn(field.name)
-      )
+      case _ => throw InternalRowDecoderBuilderException.forInvalidPointGeometryColumn(field.name)
     }
   }
 }
