@@ -162,12 +162,12 @@ class InternalRowToArcgisFeatureDecoderBuilder(
     // If geometry column is specified,
     geometryConfig.geometryColumnName match {
       // return a builder whose decoder will retrieve everything from a single, embedded geometry column
-      case Some(colName) => EmbeddedPointGeometryColumnDecoder.builder(schema, colName)
+      case Some(colName) => EmbeddedPointGeometryColumnDecoderBuilder(schema, colName)
 
         // Otherwise, return a builder that creates the geometry on the fly, given 'x', 'y' and 'wkid'
       case None =>
         (geometryConfig.xColumnName(), geometryConfig.yColumnName(), geometryConfig.wkid) match {
-          case (Some(xCol), Some(yCol), Some(wkid)) => XYPointGeometryDecoder.builder(schema, xCol, yCol, wkid)
+          case (Some(xCol), Some(yCol), Some(wkid)) => XYPointGeometryDecoderBuilder(schema, xCol, yCol, wkid)
           case _ =>
 
             // If any of 'x', 'y' or 'wkid' is unset, throw an exception

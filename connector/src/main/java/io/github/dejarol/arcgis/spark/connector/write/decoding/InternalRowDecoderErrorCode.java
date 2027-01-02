@@ -1,5 +1,7 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding;
 
+import io.github.dejarol.arcgis.spark.connector.core.models.EsriGeometryType;
+import org.apache.spark.sql.types.DataTypes;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,12 +35,12 @@ public class InternalRowDecoderErrorCode {
         InternalRowDecoderErrorCode that = (InternalRowDecoderErrorCode) o;
         return code.equals(that.code) &&
                 label.equals(that.label) &&
-                causeMessageSupplier.equals(that.causeMessageSupplier);
+                causeMessageSupplier.get().equals(that.causeMessageSupplier.get());
     }
 
     @Override
     public final int hashCode() {
-        return Objects.hash(code, label, causeMessageSupplier);
+        return Objects.hash(code, label, causeMessageSupplier.get());
     }
 
     public String code() {
@@ -73,6 +75,51 @@ public class InternalRowDecoderErrorCode {
                 () -> "None of the layer fields could be fully matched to any DataFrame field. " +
                         "At least 1 layer field should fully match with 1 DataFrame field " +
                         "(i.e. it should match by name with 1 DataFrame field that has a compatible Spark datatype)"
+        );
+    }
+
+    @Contract(value = "_ -> new", pure = true)
+    static @NotNull InternalRowDecoderErrorCode forNonExistingGeometryColumn(
+            String columnName
+    ) {
+
+        return new InternalRowDecoderErrorCode(
+                "EC_003",
+                "GEOMETRY_COLUMN_DOES_NOT_EXIST",
+                () -> "Configured geometry column '" + columnName + "' does not exist"
+        );
+    }
+
+    @Contract(value = "_ -> new", pure = true)
+    static @NotNull InternalRowDecoderErrorCode forInvalidPointGeometryColumn(
+            String columnName
+    ) {
+
+        return new InternalRowDecoderErrorCode(
+                "EC_003",
+                "GEOMETRY_COLUMN_NON_ELIGIBLE_FOR_POINT_LAYER",
+                () -> String.format(
+                        "Field '%s' cannot be used as geometry column for layers of type '%s'. " +
+                        "The geometry column for this type of layers should be a struct " +
+                        "with 'x', 'y' and 'spatialReference' columns",
+                columnName, EsriGeometryType.POINT.getAPIName()
+                )
+        );
+    }
+
+    @Contract(value = "_ -> new", pure = true)
+    static @NotNull InternalRowDecoderErrorCode forNonEligibleXYColumn(
+            String name
+    ) {
+
+        return new InternalRowDecoderErrorCode(
+                "EC_004",
+                "",
+                () -> String.format(
+                        "Field '%s' is not eligible for defining x or y coordinates. " +
+                                "The field does not exist or its datatype is not a %s",
+                        name, DataTypes.DoubleType
+                )
         );
     }
 }

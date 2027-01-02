@@ -1,11 +1,11 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
 import io.github.dejarol.arcgis.spark.connector.core.schema.SparkGeometryTypes
-import io.github.dejarol.arcgis.spark.connector.core.{BasicSpec, IllegalGeometryColumnException, SparkDataTypeFactoryMixins}
+import io.github.dejarol.arcgis.spark.connector.core.{BasicSpec, SparkDataTypeFactoryMixins}
 import org.apache.spark.sql.types.{DataTypes, StructField}
 import org.scalatest.OptionValues
 
-class EmbeddedPointGeometryColumnDecoderSpec
+class EmbeddedPointGeometryColumnDecoderBuilderSpec
   extends BasicSpec
     with SparkDataTypeFactoryMixins
     with OptionValues {
@@ -18,29 +18,31 @@ class EmbeddedPointGeometryColumnDecoderSpec
     SparkGeometryTypes.SPATIAL_REFERENCE_TYPE
   )
 
-  describe(`object`[EmbeddedPointGeometryColumnDecoder]) {
+  describe(anInstanceOf[EmbeddedPointGeometryColumnDecoderBuilder]) {
     describe(SHOULD) {
       describe("raise an exception, while building the decoder, whenever") {
         it("the field does not exist in the schema") {
 
           val schema = structType("id", DataTypes.IntegerType)
-
-          a[IllegalArgumentException] shouldBe thrownBy {
-            EmbeddedPointGeometryColumnDecoder.builder(
+          val thrown = the[InternalRowDecoderBuilderException] thrownBy {
+            EmbeddedPointGeometryColumnDecoderBuilder(
               schema, geometryColumnName
             ).build()
           }
+
+          thrown.code() shouldBe InternalRowDecoderErrorCode.forNonExistingGeometryColumn(geometryColumnName)
         }
 
         it("the field is not a StructType") {
 
           val schema = structType(geometryColumnName, DataTypes.StringType)
-
-          a[IllegalGeometryColumnException] shouldBe thrownBy {
-            EmbeddedPointGeometryColumnDecoder.builder(
+          val thrown = the[InternalRowDecoderBuilderException] thrownBy {
+            EmbeddedPointGeometryColumnDecoderBuilder(
               schema, geometryColumnName
             ).build()
           }
+
+          thrown.code() shouldBe InternalRowDecoderErrorCode.forInvalidPointGeometryColumn(geometryColumnName)
         }
 
         it("the field is a StructType that does not contain x, y, or spatialReference") {
@@ -60,23 +62,32 @@ class EmbeddedPointGeometryColumnDecoderSpec
             geometryColumnName, structType(xField, yField)
           )
 
-          a[IllegalGeometryColumnException] shouldBe thrownBy {
-            EmbeddedPointGeometryColumnDecoder.builder(
+          // Create the expected error code
+          val expectedErrorCode = InternalRowDecoderErrorCode.forInvalidPointGeometryColumn(geometryColumnName)
+
+          val throwsForCase1 = the[InternalRowDecoderBuilderException] thrownBy {
+            EmbeddedPointGeometryColumnDecoderBuilder(
               withoutX, geometryColumnName
             ).build()
           }
 
-          a[IllegalGeometryColumnException] shouldBe thrownBy {
-            EmbeddedPointGeometryColumnDecoder.builder(
+          throwsForCase1.code() shouldBe expectedErrorCode
+
+          val thrownForCase2 = the[InternalRowDecoderBuilderException] thrownBy {
+            EmbeddedPointGeometryColumnDecoderBuilder(
               withoutY, geometryColumnName
             ).build()
           }
 
-          a[IllegalGeometryColumnException] shouldBe thrownBy {
-            EmbeddedPointGeometryColumnDecoder.builder(
+          thrownForCase2.code() shouldBe expectedErrorCode
+
+          val thrownForCase3 = the[InternalRowDecoderBuilderException] thrownBy {
+            EmbeddedPointGeometryColumnDecoderBuilder(
               withoutSpatialReference, geometryColumnName
             ).build()
           }
+
+          thrownForCase3.code() shouldBe expectedErrorCode
         }
       }
 
@@ -90,7 +101,7 @@ class EmbeddedPointGeometryColumnDecoderSpec
             )
           )
 
-          val decoder = EmbeddedPointGeometryColumnDecoder.builder(
+          val decoder = EmbeddedPointGeometryColumnDecoderBuilder(
             schema, geometryColumnName
           ).build()
 
@@ -121,7 +132,7 @@ class EmbeddedPointGeometryColumnDecoderSpec
             )
           )
 
-          val decoder = EmbeddedPointGeometryColumnDecoder.builder(
+          val decoder = EmbeddedPointGeometryColumnDecoderBuilder(
             schema, geometryColumnName
           ).build()
 

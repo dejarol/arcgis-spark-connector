@@ -1,9 +1,6 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
-import io.github.dejarol.arcgis.spark.connector.core.{BuilderOf, IllegalGeometryColumnException}
-import io.github.dejarol.arcgis.spark.connector.core.schema.StructTypeExtension
 import org.apache.spark.sql.catalyst.InternalRow
-import org.apache.spark.sql.types.StructType
 import org.json4s.JsonAST.JDouble
 import org.json4s.{JField, JInt, JObject}
 
@@ -84,59 +81,5 @@ case class EmbeddedPointGeometryColumnDecoder(
       name,
       JInt(srRow.getInt(ordinal))
     )
-  }
-}
-
-object EmbeddedPointGeometryColumnDecoder {
-
-  /**
-   * Creates a builder for a decoder that reads an embedded point geometry column.
-   *
-   * @param schema    Spark schema that contains the geometry column
-   * @param fieldName name of the geometry column
-   * @return a builder that validates `fieldName` and creates the decoder
-   * @since 0.4.0
-   */
-  def builder(
-               schema: StructType,
-               fieldName: String
-             ): BuilderOf[GeometryDecoder] = {
-
-    //noinspection ConvertExpressionToSAM
-    new BuilderOf[GeometryDecoder] {
-
-      /**
-       * Validates the geometry column and creates the decoder.
-       *
-       * @return a decoder bound to the geometry column
-       * @throws IllegalGeometryColumnException if the field is not a struct with `x`, `y`, and `spatialReference`
-       * @since 0.4.0
-       */
-      override def build(): GeometryDecoder = {
-
-        import StructTypeExtension._
-
-        // [1] If it's a struct, proceed in the evaluation
-        schema(fieldName).dataType match {
-
-          // [1.1] Does the field define both 'x', 'y' and 'spatialReference' ?
-          case s: StructType if
-            s.containsBothXAndYCoordinates() &
-              s.containsSpatialReference() =>
-
-            val spatialReferenceStructSchema = s.unsafeSpatialReferenceSchema()
-            EmbeddedPointGeometryColumnDecoder(
-              schema.unsafeIndexOfField(fieldName),
-              s.unsafeIndexOfField("x"),
-              s.unsafeIndexOfField("y"),
-              s.unsafeIndexOfField("spatialReference"),
-              spatialReferenceStructSchema.unsafeIndexOfField("wkid"),
-              spatialReferenceStructSchema.latestWKIDOrdinal()
-            )
-            // If not a struct, throw an appropriate exception
-          case _ => throw IllegalGeometryColumnException.forNonEligiblePointGeometryColumn(fieldName)
-        }
-      }
-    }
   }
 }

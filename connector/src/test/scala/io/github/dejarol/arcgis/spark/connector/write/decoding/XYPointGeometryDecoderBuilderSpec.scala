@@ -1,69 +1,71 @@
 package io.github.dejarol.arcgis.spark.connector.write.decoding
 
-import io.github.dejarol.arcgis.spark.connector.core.{BasicSpec, IllegalGeometryColumnException, SparkDataTypeFactoryMixins}
+import io.github.dejarol.arcgis.spark.connector.core.{BasicSpec, SparkDataTypeFactoryMixins}
 import org.apache.spark.sql.types.{DataTypes, StructField}
 
-class XYPointGeometryDecoderSpec
+class XYPointGeometryDecoderBuilderSpec
   extends BasicSpec
     with SparkDataTypeFactoryMixins {
 
   private lazy val xField = coordinateField("x")
   private lazy val yField = coordinateField("y")
 
-  describe(`object`[XYPointGeometryDecoder]) {
+  describe(anInstanceOf[XYPointGeometryDecoderBuilder]) {
     describe(SHOULD) {
       describe("raise an exception, while building the decoder, whenever") {
         it("x column does not exist or it's not a double") {
 
           // Case 1: x field does not exist
-          val case1Ex = the [IllegalGeometryColumnException] thrownBy {
-            XYPointGeometryDecoder.builder(
+          val case1Ex = the [InternalRowDecoderBuilderException] thrownBy {
+            XYPointGeometryDecoderBuilder(
               structType(StructField("hello", DataTypes.StringType), yField),
               "x", "y", 4326
             ).build()
           }
 
-          case1Ex.getMessage should startWith ("Field 'x'")
+          val expectedCode = InternalRowDecoderErrorCode.forNonEligibleXYColumn("x")
+          case1Ex.code() shouldBe expectedCode
 
           // Case 2: x field exists, but it's not a double
-          val case2Ex = the [IllegalGeometryColumnException] thrownBy {
-            XYPointGeometryDecoder.builder(
+          val case2Ex = the [InternalRowDecoderBuilderException] thrownBy {
+            XYPointGeometryDecoderBuilder(
               structType(StructField("x", DataTypes.StringType), yField),
               "x", "y", 4326
             ).build()
           }
 
-          case2Ex.getMessage should startWith ("Field 'x'")
+          case2Ex.code() shouldBe expectedCode
         }
 
         it("y column does not exist or it's not a double") {
 
           // Case 1: y field does not exist
-          val case1Ex = the [IllegalGeometryColumnException] thrownBy {
-            XYPointGeometryDecoder.builder(
+          val case1Ex = the [InternalRowDecoderBuilderException] thrownBy {
+            XYPointGeometryDecoderBuilder(
               structType(xField, StructField("hello", DataTypes.DateType)),
               "x", "y", 4326
             ).build()
           }
 
-          case1Ex.getMessage should startWith ("Field 'y'")
+          val expectedCode = InternalRowDecoderErrorCode.forNonEligibleXYColumn("y")
+          case1Ex.code() shouldBe expectedCode
 
           // Case 2: y field exists, but it's not a double
-          val case2Ex = the [IllegalGeometryColumnException] thrownBy {
-            XYPointGeometryDecoder.builder(
+          val case2Ex = the [InternalRowDecoderBuilderException] thrownBy {
+            XYPointGeometryDecoderBuilder(
               structType(xField, StructField("y", DataTypes.StringType)),
               "x", "y", 4326
             ).build()
           }
 
-          case2Ex.getMessage should startWith ("Field 'y'")
+          case2Ex.code() shouldBe expectedCode
         }
       }
 
       describe("build the geometry decoder when") {
         it("both x and y exist and have the proper type") {
 
-          val decoder = XYPointGeometryDecoder.builder(
+          val decoder = XYPointGeometryDecoderBuilder(
             structType(StructField("name", DataTypes.StringType), xField, yField), "x", "y", 4326
           ).build()
 
