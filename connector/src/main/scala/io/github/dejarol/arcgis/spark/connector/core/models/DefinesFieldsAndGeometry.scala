@@ -22,4 +22,15 @@ trait DefinesFieldsAndGeometry {
    * @since 0.4.0
    */
   def getGeometryType(): EsriGeometryType
+
+  /**
+   * TODO
+   * @return
+   */
+  def getFieldsAsMap(): Map[String, FeatureLayerField] = {
+
+    getFields().map {
+      field => (field.name, field)
+    }.toMap
+  }
 }

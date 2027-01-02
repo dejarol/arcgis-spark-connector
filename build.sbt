@@ -47,6 +47,7 @@ lazy val json4sNative = "org.json4s" %% "json4s-native" % constants.JSON4S_VERSI
 // Test dependencies
 lazy val scalactic = "org.scalactic" %% "scalactic" % constants.SCALA_TEST_VERSION
 lazy val scalaTest = "org.scalatest" %% "scalatest" % constants.SCALA_TEST_VERSION % Test
+lazy val scalaMock = "org.scalamock" %% "scalamock" % constants.SCALA_MOCK_VERSION % Test
 
 // Connector
 lazy val connector = (project in file("connector"))
@@ -58,7 +59,8 @@ lazy val connector = (project in file("connector"))
       sttpCore,
       json4sNative,
       scalactic,
-      scalaTest
+      scalaTest,
+      scalaMock
     ),
 
 

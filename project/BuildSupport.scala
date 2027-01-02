@@ -9,6 +9,7 @@ object BuildSupport {
     final lazy val STTP_VERSION = "4.0.0"
     final lazy val JSON4S_VERSION = "3.7.0-M11"
     final lazy val SCALA_TEST_VERSION = "3.2.20"
+    final lazy val SCALA_MOCK_VERSION = "7.5.5"
 
     final lazy val ORGANIZATION = "io.github.dejarol"
     final lazy val PROJECT_NAME = "arcgis-spark"
