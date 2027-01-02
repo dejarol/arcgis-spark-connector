@@ -2,7 +2,7 @@ package io.github.dejarol.arcgis.spark.connector.write.decoding
 
 import io.github.dejarol.arcgis.spark.connector.core.BuilderOf
 import io.github.dejarol.arcgis.spark.connector.core.models.{DefinesFieldsAndGeometry, EsriFieldType, EsriGeometryType}
-import io.github.dejarol.arcgis.spark.connector.write.config.{GeometryConfig, WriteConfig}
+import io.github.dejarol.arcgis.spark.connector.write.config.WriteConfig
 import org.apache.spark.internal.Logging
 import org.apache.spark.sql.types._
 

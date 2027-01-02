@@ -30,7 +30,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrown.errorCode shouldBe InternalRowDecoderBuilderException.GEOMETRY_COLUMN_DOES_NOT_EXIST
+          thrown.errorCode shouldBe GEOMETRY_COLUMN_DOES_NOT_EXIST
         }
 
         it("the field is not a StructType") {
@@ -42,7 +42,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
             ).build()
           }
 
-          thrown.errorCode shouldBe InternalRowDecoderBuilderException.INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
+          thrown.errorCode shouldBe INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
         }
 
         it("the field is a StructType that does not contain x, y, or spatialReference") {
@@ -63,7 +63,7 @@ class EmbeddedPointGeometryColumnDecoderBuilderSpec
           )
 
           // Create the expected error code
-          val expectedErrorCode = InternalRowDecoderBuilderException.INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
+          val expectedErrorCode = INVALID_GEOMETRY_COLUMN_FOR_POINT_LAYER
 
           val throwsForCase1 = the[InternalRowDecoderBuilderException] thrownBy {
             EmbeddedPointGeometryColumnDecoderBuilder(

@@ -74,7 +74,7 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
             )
           }
 
-          thrown.errorCode shouldBe InternalRowDecoderBuilderException.NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME
+          thrown.errorCode shouldBe NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME
         }
 
         it("at least one FeatureLayer field matches by name, but its datatype is incompatible") {
@@ -89,7 +89,7 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
             )
           }
 
-          thrown.errorCode shouldBe InternalRowDecoderBuilderException.NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME_AND_TYPE
+          thrown.errorCode shouldBe NO_FEATURE_LAYER_FIELD_MATCHED_BY_NAME_AND_TYPE
         }
 
         describe("at least one FeatureLayer field fully matches, but") {
@@ -118,7 +118,7 @@ class InternalRowToArcgisFeatureDecoderBuilderSpec
                 )
               }
 
-              thrown.errorCode shouldBe InternalRowDecoderBuilderException.GEOMETRY_COLUMN_DOES_NOT_EXIST
+              thrown.errorCode shouldBe GEOMETRY_COLUMN_DOES_NOT_EXIST
             }
 
             it("the geometry column is invalid") {

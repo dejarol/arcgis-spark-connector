@@ -23,7 +23,7 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          val expectedCode = InternalRowDecoderBuilderException.INVALID_XY_COLUMN
+          val expectedCode = INVALID_XY_COLUMN
           case1Ex.errorCode shouldBe expectedCode
 
           // Case 2: x field exists, but it's not a double
@@ -47,7 +47,7 @@ class XYPointGeometryDecoderBuilderSpec
             ).build()
           }
 
-          val expectedCode = InternalRowDecoderBuilderException.INVALID_XY_COLUMN
+          val expectedCode = INVALID_XY_COLUMN
           case1Ex.errorCode shouldBe expectedCode
 
           // Case 2: y field exists, but it's not a double
